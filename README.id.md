@@ -50,9 +50,15 @@ Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB
 ## Demo & Tampilan
 
 > [!NOTE]
-> Dirender langsung dari UI produksi **Android (`Obsidian Pro`)** dan **Desktop (`GEANZ Studio`)** dalam mode global Inggris (`EN`) menggunakan data simulasi yang sepenuhnya aman (bebas dari chat asli, notifikasi pribadi, maupun kredensial).
+> Menampilkan **rekaman langsung dari perangkat Android fisik (`RMX3661`)** beserta tampilan produksi **Android (`Obsidian Pro`)** & **Desktop (`GEANZ Studio`)** tanpa data sensitif maupun kredensial.
 
 <div align="center">
+
+### Demo Langsung di HP Fisik (`RMX3661` · Sakelar `EN/ID`, Memori Identitas, Telemetri & Buka Aplikasi Otonom)
+
+<img src="assets/geanz-real-device-demo.gif" alt="Demo Langsung GEANZ v7.3.3 di HP Fisik RMX3661" width="88%" />
+
+<br /><br />
 
 ### Alur Demo Otomasi (Memori 0ms → `RemoteInput` Latar Belakang → Shizuku → Turbo Vision)
 
@@ -60,9 +66,9 @@ Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB
 
 <br /><br />
 
-### Tampilan Dual-Cockpit (Android v7.3.2 & Desktop Neural Bridge)
+### Tampilan Dual-Cockpit (Android v7.3.3 & Desktop Neural Bridge)
 
-<img src="assets/geanz-showcase.png" alt="Showcase UI Android v7.3.2 & Desktop Neural Studio GEANZ" width="100%" />
+<img src="assets/geanz-showcase.png" alt="Showcase UI Android v7.3.3 & Desktop Neural Studio GEANZ" width="100%" />
 
 </div>
 

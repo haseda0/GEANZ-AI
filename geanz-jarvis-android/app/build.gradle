@@ -21,8 +21,8 @@ android {
         applicationId "id.geanz.assistant"
         minSdk = 26
         targetSdk = 35
-        versionCode = 32
-        versionName = "7.3.2"
+        versionCode = 33
+        versionName = "7.3.3"
 
         buildConfigField "String", "DEFAULT_OPENAI_BASE", quoteProp(secrets, "OPENAI_COMPAT_BASE_URL", "https://openrouter.ai/api/v1")
         buildConfigField "String", "DEFAULT_OPENAI_MODEL", quoteProp(secrets, "OPENAI_COMPAT_MODEL", "nvidia/nemotron-3.5-super-vl:free")
@@ -52,6 +52,7 @@ android {
             buildConfigField "String", "DEFAULT_BACKUP_GEMINI_KEYS", '""'
             buildConfigField "String", "DEFAULT_OPENAI_KEY", '""'
             buildConfigField "String", "DEFAULT_REMOTE_PIN", '""'
+            buildConfigField "String", "DEFAULT_REMOTE_URL", '""'
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

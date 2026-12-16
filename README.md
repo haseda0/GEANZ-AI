@@ -52,9 +52,15 @@ Most open-source phone automation agents are slow desktop Python scripts that re
 ## Live Showcase
 
 > [!NOTE]
-> Captured directly from the production **Android (`Obsidian Pro`)** and **Desktop (`GEANZ Studio`)** interfaces in **English mode (`EN`)** using privacy-safe demo inputs (zero real messages, tokens, or personal telemetry).
+> Includes both an **uncut physical Android device capture (`RMX3661`)** and privacy-safe production UI overviews of **Android (`Obsidian Pro`)** + **Desktop (`GEANZ Studio`)**.
 
 <div align="center">
+
+### Real Physical Phone Run (`RMX3661` · `EN/ID` Toggle, Persistent Identity, Telemetry & Autonomous App Control)
+
+<img src="assets/geanz-real-device-demo.gif" alt="GEANZ v7.3.3 Real Physical Android Device Demo (RMX3661)" width="88%" />
+
+<br /><br />
 
 ### Interactive Workflow Demo (0ms Memory → Background `RemoteInput` → Shizuku → Turbo Vision)
 
@@ -62,9 +68,9 @@ Most open-source phone automation agents are slow desktop Python scripts that re
 
 <br /><br />
 
-### Dual-Cockpit Architecture Overview (Android v7.3.2 & Desktop Neural Bridge + MCP)
+### Dual-Cockpit Architecture Overview (Android v7.3.3 & Desktop Neural Bridge + MCP)
 
-<img src="assets/geanz-showcase.png" alt="GEANZ v7.3.2 Android App & Desktop Neural Studio UI Showcase" width="100%" />
+<img src="assets/geanz-showcase.png" alt="GEANZ v7.3.3 Android App & Desktop Neural Studio UI Showcase" width="100%" />
 
 </div>
 
