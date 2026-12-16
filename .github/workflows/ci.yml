@@ -19,7 +19,8 @@ jobs:
         with:
           workspaces: geanz-core
       - run: cargo test --manifest-path geanz-core/Cargo.toml --workspace
-      - run: cargo clippy --manifest-path geanz-core/Cargo.toml --workspace -- -D warnings
+      - run: cargo clippy --manifest-path geanz-core/Cargo.toml --workspace --all-targets -- -D warnings
+      - run: cargo run --manifest-path geanz-core/Cargo.toml --release --example bench_suite
 
   android-app:
     name: Android (Unit Tests & Lint)
@@ -61,4 +62,4 @@ jobs:
           JARVIS_TESTING: "1"
         run: |
           source .ci_venv/bin/activate
-          python -m pytest geanz-jarvis/tests/test_security_and_sync.py geanz-jarvis/tests/test_memory_and_upgrade.py geanz-jarvis/tests/test_system_hardening.py -v
+          python -m pytest geanz-jarvis/tests/test_security_and_sync.py geanz-jarvis/tests/test_memory_and_upgrade.py geanz-jarvis/tests/test_system_hardening.py geanz-jarvis/tests/test_geanz_mcp.py -v

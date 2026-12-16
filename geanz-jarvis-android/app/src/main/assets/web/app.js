@@ -27,7 +27,83 @@
     accent1: '',
     accent2: '',
     warmth: 0,
+    lang: (() => {
+      try {
+        const qp = new URLSearchParams(window.location.search || '').get('lang');
+        if (qp === 'en' || qp === 'id') return qp;
+        const saved = localStorage.getItem('geanz_lang');
+        if (saved === 'en' || saved === 'id') return saved;
+        return (navigator.language || 'id').toLowerCase().startsWith('id') ? 'id' : 'en';
+      } catch (_) {
+        return 'id';
+      }
+    })(),
   };
+
+  function tr(idText, enText) {
+    return state.lang === 'en' ? enText : idText;
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang === 'en' ? 'en' : 'id';
+    try { localStorage.setItem('geanz_lang', state.lang); } catch (_) {}
+    document.documentElement.lang = state.lang;
+    if (els.btnLangToggle) els.btnLangToggle.textContent = state.lang.toUpperCase();
+
+    const textPairs = [
+      ['.tab-btn[data-tab="cockpit"] span', 'Asisten', 'Assistant'],
+      ['.tab-btn[data-tab="memory"] span', 'Memori', 'Memory'],
+      ['.tab-btn[data-tab="settings"] span', 'Setelan', 'Settings'],
+      ['.tele-chip:nth-child(1) .tele-k', 'Baterai', 'Battery'],
+      ['.mode-chip[data-mode="auto"]', 'Pintar HP', 'Smart Phone'],
+      ['.mode-chip[data-mode="super"]', 'Otak Super', 'Super Brain'],
+      ['.mode-chip[data-mode="research"]', 'Riset Live', 'Live Search'],
+      ['.mode-chip[data-mode="remote"]', 'Kendali PC', 'Control PC'],
+      ['.quick-chip[data-cmd="apa yang sudah kamu pelajari"] span', 'Ilmu AI', 'AI Skills'],
+      ['.quick-chip[data-cmd="aktifkan mode dewa"] span', 'Mode Dewa', 'Godmode'],
+      ['.quick-chip[data-cmd="aktifkan mode gaming"] span', 'Boost Game', 'Game Boost'],
+      ['.quick-chip[data-cmd="bersihkan total hp"] span', 'Bersih Total', 'Deep Clean'],
+      ['.quick-chip[data-cmd="briefing pintar sekarang"] span', 'Briefing AI', 'AI Briefing'],
+      ['.quick-chip[data-cmd="lihat layarku ada apa"] span', 'Analisa Layar', 'Screen Scan'],
+      ['.quick-chip[data-cmd="cek notifikasi masuk"] span', 'Notif Masuk', 'Inbox'],
+      ['.quick-chip[data-cmd="bersihkan cache hp"] span', 'Bersih Cache', 'Trim Cache'],
+      ['.quick-chip[data-cmd="rangkum berita terbaru di Indonesia hari ini"] span', 'Berita Live', 'Live News'],
+      ['.quick-chip[data-cmd="cek pemakaian aplikasi"] span', 'Pemakaian HP', 'App Usage'],
+      ['.quick-chip[data-cmd="cek baterai dan RAM HP"] span', 'Status HP', 'Phone Status'],
+      ['#tab-memory .clay-panel:nth-child(1) h2', 'Simpan Catatan Pintar', 'Save Smart Note'],
+      ['#btn-add-mem', 'Simpan', 'Save'],
+      ['#tab-memory .clay-panel:nth-child(2) h2', 'Memori Tersimpan', 'Saved Memories'],
+      ['.theme-studio-panel h2', 'Studio Tema & Tampilan', 'Theme & Display Studio'],
+      ['#tab-settings .clay-panel:nth-child(2) h2', 'Akses Penuh Perangkat (Full Control Hub)', 'Full Device Access (Control Hub)'],
+      ['#tab-settings .clay-panel:nth-child(3) h2', 'Identitas & Suara Neural', 'Identity & Neural Voice'],
+      ['#tab-settings .clay-panel:nth-child(4) h2', 'Jembatan Remote Laptop (Wi-Fi / Hotspot)', 'Laptop Remote Bridge (Wi-Fi / Hotspot)'],
+      ['#tab-settings .clay-panel:nth-child(5) h2', 'Otak AI & Vision (Mandiri di HP)', 'AI & Vision Brain (On-Device)'],
+      ['#btn-discover-pc', 'Cari IP Laptop', 'Find Laptop IP'],
+      ['#btn-test-pc', 'Tes Koneksi', 'Test Bridge'],
+      ['#btn-default-assist', 'Jadikan Asisten Default HP (Tombol Power)', 'Set as Default Assistant (Power Key)'],
+      ['#btn-save-cfg', 'Simpan Semua Setelan', 'Save All Settings'],
+      ['#btn-clear-chat', 'Bersihkan Riwayat Chat', 'Clear Chat History'],
+    ];
+    textPairs.forEach(([sel, idTxt, enTxt]) => {
+      const node = qs(sel);
+      if (node) node.textContent = tr(idTxt, enTxt);
+    });
+    if (els.input) {
+      els.input.placeholder = tr('Tanya apa saja atau rekam HD...', 'Ask anything or tap HD voice...');
+    }
+    if (els.memInput) {
+      els.memInput.placeholder = tr('Contoh: PIN WiFi tamu geanz99', 'Example: Favorite server port 8787');
+    }
+    if (els.sub && els.sub.textContent) {
+      if (state.lang === 'en' && els.sub.textContent.includes('Gemini Neural')) {
+        els.sub.textContent = 'Gemini Neural · Shizuku + Rust Core';
+      } else if (state.lang === 'id' && els.sub.textContent.includes('Shizuku + Rust Core')) {
+        els.sub.textContent = 'Gemini Neural · Suara Gadis & Shizuku';
+      }
+    }
+    setWakeUi(state.wakeMode);
+    setPhase(state.phase);
+  }
 
   const THEME_ORDER = ['classic', 'obsidian', 'gold', 'emerald', 'champagne'];
   const THEME_PRESETS = {
@@ -48,6 +124,7 @@
     phaseBadge: qs('#phase-badge'),
     btnWake: qs('#btn-wake'),
     wakeLabel: qs('#wake-label'),
+    btnLangToggle: qs('#btn-lang-toggle'),
     btnThemeCycle: qs('#btn-theme-cycle'),
     btnVoice: qs('#btn-voice-toggle'),
     icoVolOn: qs('#ico-vol-on'),
@@ -259,22 +336,32 @@
   function setWakeUi(enabled) {
     state.wakeMode = !!enabled;
     els.btnWake.classList.toggle('active', state.wakeMode);
-    els.wakeLabel.textContent = state.wakeMode ? 'Hai Geanz ON' : 'Hai Geanz';
+    els.wakeLabel.textContent = state.wakeMode
+      ? tr('Hai Geanz ON', 'Hey Geanz ON')
+      : tr('Hai Geanz', 'Hey Geanz');
     if (state.phase === 'idle') {
-      els.caption.textContent = state.wakeMode ? 'Menunggu ucapan "Hai Geanz..."' : 'Ketuk aku atau nyalakan Hai Geanz';
+      els.caption.textContent = state.wakeMode
+        ? tr('Menunggu ucapan "Hai Geanz..."', 'Listening for "Hey Geanz..."')
+        : tr('Ketuk aku atau nyalakan Hai Geanz', 'Tap orb or enable Hey Geanz');
     }
   }
 
   function setPhase(phase) {
     state.phase = phase || 'idle';
-    const labels = {
+    const labels = state.lang === 'en' ? {
+      idle: ['Ready', state.wakeMode ? 'Listening for "Hey Geanz..."' : 'Tap orb or enable Hey Geanz'],
+      listening: [state.wakeMode ? 'Standby' : 'Listening', state.wakeMode ? 'Say "Hey Geanz, ..."' : 'Listening to your voice...'],
+      thinking: ['Thinking', 'Planning next action...'],
+      executing: ['Working', 'Executing action step...'],
+      speaking: ['Speaking', 'Reading response...'],
+    } : {
       idle: ['Siap', state.wakeMode ? 'Menunggu ucapan "Hai Geanz..."' : 'Ketuk aku atau nyalakan Hai Geanz'],
       listening: [state.wakeMode ? 'Standby' : 'Dengar', state.wakeMode ? 'Ucapkan "Hai Geanz, ..."' : 'Mendengarkan suaramu...'],
       thinking: ['Berpikir', 'Sedang menyusun jawaban...'],
       executing: ['Bekerja', 'Menjalankan langkah aksi...'],
       speaking: ['Bicara', 'Membacakan jawaban...'],
     };
-    const [badge, cap] = labels[state.phase] || ['Siap', 'Siap membantu'];
+    const [badge, cap] = labels[state.phase] || (state.lang === 'en' ? ['Ready', 'Ready to help'] : ['Siap', 'Siap membantu']);
     els.phaseBadge.textContent = badge;
     els.phaseBadge.setAttribute('data-phase', state.phase);
     els.caption.textContent = cap;
@@ -411,7 +498,7 @@
     const speakBtn = document.createElement('button');
     speakBtn.type = 'button';
     speakBtn.className = 'mini-pill-btn';
-    speakBtn.textContent = 'Dengar';
+    speakBtn.textContent = tr('Dengar', 'Listen');
     speakBtn.addEventListener('click', () => {
       if (bridge && bridge.replaySpeech) bridge.replaySpeech(content || '');
     });
@@ -419,11 +506,11 @@
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'mini-pill-btn';
-    copyBtn.textContent = 'Salin';
+    copyBtn.textContent = tr('Salin', 'Copy');
     copyBtn.addEventListener('click', () => {
       if (bridge && bridge.copyText) bridge.copyText(content || '');
-      copyBtn.textContent = 'Disalin';
-      setTimeout(() => { copyBtn.textContent = 'Salin'; }, 1200);
+      copyBtn.textContent = tr('Disalin', 'Copied');
+      setTimeout(() => { copyBtn.textContent = tr('Salin', 'Copy'); }, 1200);
     });
 
     actions.appendChild(speakBtn);
@@ -637,8 +724,10 @@
     const engineReady = !!(cfg.gemini_key || cfg.openai_key);
     const hasGemini = !!cfg.gemini_key;
     els.sub.textContent = hasGemini
-      ? 'Gemini Neural · Suara Gadis & Shizuku'
-      : (engineReady ? 'OpenRouter AI · Suara Neural Siap' : 'Isi API Key di Tab Setelan');
+      ? tr('Gemini Neural · Suara Gadis & Shizuku', 'Gemini Neural · Shizuku + Rust Core')
+      : (engineReady
+          ? tr('OpenRouter AI · Suara Neural Siap', 'OpenRouter AI · Neural Voice Ready')
+          : tr('Isi API Key di Tab Setelan', 'Add API Key in Settings'));
   }
 
   function loadOverview() {
@@ -674,8 +763,10 @@
 
     state.sending = true;
     state.squish = 1;
-    const disp = state.pendingImageBase64 ? (text ? `${text} [+Foto]` : '[Analisa Foto]') : text;
-    appendMessage('user', disp, 'Kamu');
+    const disp = state.pendingImageBase64
+      ? (text ? `${text} [+${tr('Foto', 'Image')}]` : tr('[Analisa Foto]', '[Image Analysis]'))
+      : text;
+    appendMessage('user', disp, tr('Kamu', 'You'));
     els.input.value = '';
 
     const b64 = state.pendingImageBase64;
@@ -982,7 +1073,15 @@
   els.btnClearChat.addEventListener('click', () => {
     if (!bridge) return;
     bridge.clearChatHistory();
-    loadOverview();
+    if (els.btnLangToggle) {
+    els.btnLangToggle.addEventListener('click', () => {
+      applyLanguage(state.lang === 'id' ? 'en' : 'id');
+      showToast(state.lang === 'en' ? 'Language: English' : 'Bahasa: Indonesia');
+    });
+  }
+
+  applyLanguage(state.lang);
+  loadOverview();
     showToast('Riwayat chat dibersihkan');
   });
 
@@ -1272,6 +1371,14 @@
     if (!document.hidden) requestAnimationFrame(drawNeuralCore);
   });
 
+  if (els.btnLangToggle) {
+    els.btnLangToggle.addEventListener('click', () => {
+      applyLanguage(state.lang === 'id' ? 'en' : 'id');
+      showToast(state.lang === 'en' ? 'Language: English' : 'Bahasa: Indonesia');
+    });
+  }
+
+  applyLanguage(state.lang);
   loadOverview();
   setInterval(() => {
     if (!document.hidden && bridge) {

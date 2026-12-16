@@ -3,7 +3,8 @@ use ::geanz_core::memory::{
     update_reflexion_confidence, LessonRecord,
 };
 use ::geanz_core::security::{
-    check_powershell_safety, is_protected_file_path, redact_sensitive_text,
+    check_android_shell_safety, check_powershell_safety, find_center_by_text_or_desc,
+    is_protected_file_path, parse_uiautomator_xml, redact_sensitive_text,
     validate_public_https_url, PinRateLimiter,
 };
 use ::geanz_core::vision::{
@@ -172,14 +173,38 @@ fn compute_frame_dhash_diff(pixels_a: Vec<i64>, pixels_b: Vec<i64>, width: usize
     dhash_diff_pct(ha, hb)
 }
 
+#[pyfunction]
+#[pyo3(signature = (xml, max_chars=4000))]
+fn parse_ui_tree_xml(xml: &str, max_chars: usize) -> (String, String, usize) {
+    let dump = parse_uiautomator_xml(xml, max_chars);
+    (dump.active_package, dump.compact_tree, dump.nodes.len())
+}
+
+#[pyfunction]
+fn find_ui_node_center(xml: &str, query: &str) -> Option<(i32, i32)> {
+    let dump = parse_uiautomator_xml(xml, 16000);
+    find_center_by_text_or_desc(&dump.nodes, query)
+}
+
+#[pyfunction]
+fn validate_android_shell(command: &str) -> (bool, String) {
+    match check_android_shell_safety(command) {
+        Ok(()) => (true, String::new()),
+        Err(reason) => (false, reason),
+    }
+}
+
 #[pymodule]
 fn geanz_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(check_pin_rate_limit, m)?)?;
     m.add_function(wrap_pyfunction!(is_pin_client_locked, m)?)?;
     m.add_function(wrap_pyfunction!(is_sensitive_path, m)?)?;
     m.add_function(wrap_pyfunction!(validate_powershell, m)?)?;
+    m.add_function(wrap_pyfunction!(validate_android_shell, m)?)?;
     m.add_function(wrap_pyfunction!(validate_https_url, m)?)?;
     m.add_function(wrap_pyfunction!(redact_secrets, m)?)?;
+    m.add_function(wrap_pyfunction!(parse_ui_tree_xml, m)?)?;
+    m.add_function(wrap_pyfunction!(find_ui_node_center, m)?)?;
     m.add_function(wrap_pyfunction!(find_files_fast, m)?)?;
     m.add_function(wrap_pyfunction!(generalize_macro, m)?)?;
     m.add_function(wrap_pyfunction!(decay_reflexion_confidence, m)?)?;

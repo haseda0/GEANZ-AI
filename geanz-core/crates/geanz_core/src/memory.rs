@@ -460,13 +460,17 @@ pub fn extract_user_facts(prompt: &str) -> Vec<UserFact> {
 
     let game_triggers = [
         ("game favoritku ", "favorite_game", "Game favorit user"),
+        ("favorite game is ", "favorite_game", "User favorite game"),
         ("suka main ", "favorite_game", "User suka main"),
         ("hero favoritku ", "favorite_hero", "Hero favorit MLBB user"),
         ("hero andalanku ", "favorite_hero", "Hero andalan MLBB user"),
         ("hobiku ", "hobby", "Hobi user"),
+        ("my hobby is ", "hobby", "User hobby"),
         ("pekerjaanku ", "occupation", "Pekerjaan user"),
+        ("my job is ", "occupation", "User occupation"),
         ("aku tinggal di ", "city", "Domisili user"),
         ("rumahku di ", "city", "Domisili user"),
+        ("i live in ", "city", "User city"),
     ];
     for (pat, key, label) in game_triggers {
         if let Some(pos) = low.find(pat) {
@@ -567,5 +571,23 @@ mod tests {
         .unwrap();
         assert_eq!(tmpl.pattern_phrase, "buka aplikasi {arg}");
         assert_eq!(tmpl.extracted_values, vec!["spotify", "discord", "chrome"]);
+    }
+
+    #[test]
+    fn confidence_decay_increases_on_success_and_drops_on_failure() {
+        assert_eq!(update_reflexion_confidence(2, 1, true), (3, 0));
+        assert_eq!(update_reflexion_confidence(2, 1, false), (1, 2));
+    }
+
+    #[test]
+    fn macro_generalizer_rejects_mismatched_lengths_and_extracts_english_role() {
+        assert!(generalize_macro_phrases(&[
+            "open settings".to_string(),
+            "clear cache apps now".to_string(),
+        ])
+        .is_none());
+        let facts = extract_user_facts("my name is Haseda, my job is Rust Engineer");
+        assert!(facts.iter().any(|f| f.key == "user_name" && f.value == "Haseda"));
+        assert!(facts.iter().any(|f| f.key == "occupation" && f.value.contains("Rust Engineer")));
     }
 }

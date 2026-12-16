@@ -318,14 +318,20 @@ pub fn is_protected_file_path(raw_path: &str, app_data_dir: Option<&str>) -> boo
         let cfg = format!("{}\\config.json", norm_data.trim_end_matches('\\'));
         let hud = format!("{}\\.local_hud_token", norm_data.trim_end_matches('\\'));
         let key = format!("{}\\tls_key.pem", norm_data.trim_end_matches('\\'));
-        if normalized == cfg || normalized == hud || normalized == key {
+        let db = format!("{}\\jarvis.db", norm_data.trim_end_matches('\\'));
+        if normalized == cfg || normalized == hud || normalized == key || normalized == db {
             return true;
         }
     }
     let blocked_substrings = [
         "\\data\\config.json",
+        "\\data\\jarvis.db",
         "\\.local_hud_token",
         "\\tls_key.pem",
+        "\\secrets.properties",
+        "\\signing.properties",
+        ".keystore",
+        ".jks",
         "\\.ssh\\",
         "\\.gnupg\\",
         "\\.aws\\",
@@ -1216,5 +1222,26 @@ mod tests {
         assert!(check_android_shell_safety("rm -f /sdcard/Download/tmp.txt").is_ok());
         assert!(check_android_shell_safety("content query --uri content://contacts/phones").is_ok());
         assert!(check_android_shell_safety("cmd bluetooth_manager enable").is_ok());
+    }
+
+    #[test]
+    fn ssrf_blocks_metadata_unspecified_http_and_malformed_xml() {
+        assert!(validate_public_https_url("http://api.openai.com/v1").is_err());
+        assert!(validate_public_https_url("https://169.254.169.254/latest/meta-data").is_err());
+        assert!(validate_public_https_url("https://0.0.0.0/api").is_err());
+        assert!(validate_public_https_url("https://localhost:8443/cmd").is_err());
+        assert!(validate_public_https_url("https://192.168.1.42:8787/ping").is_err());
+
+        let broken_xml = r#"<hierarchy><node text="Broken" bounds="[bad][]" /><node /></hierarchy>"#;
+        let parsed = parse_uiautomator_xml(broken_xml, 1000);
+        assert!(parsed.nodes.is_empty());
+    }
+
+    #[test]
+    fn protected_paths_cover_tokens_keystores_and_appdata() {
+        assert!(is_protected_file_path("/sdcard/.ssh/id_rsa", None));
+        assert!(is_protected_file_path("C:\\project\\secrets.properties", None));
+        assert!(is_protected_file_path("/data/data/id.geanz.assistant/jarvis.db", Some("/data/data/id.geanz.assistant")));
+        assert!(!is_protected_file_path("/sdcard/Download/notes.txt", Some("/data/data/id.geanz.assistant")));
     }
 }

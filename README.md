@@ -7,8 +7,10 @@
 [![Author](https://img.shields.io/badge/Crafted%20By-Haseda%20(@haseda0)-E5B96F?style=for-the-badge&logo=github&logoColor=090B10)](https://github.com/haseda0)
 [![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=for-the-badge&label=Release%20APK&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
+[![Tests](https://img.shields.io/badge/Tests-140%20Passing-22C55E?style=for-the-badge)](BENCHMARKS.md)
+[![Eval](https://img.shields.io/badge/Security%20Eval-20%2F20%20(100%25)-38BDF8?style=for-the-badge)](BENCHMARKS.md)
 [![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=for-the-badge&logo=rust&logoColor=white)](geanz-core/)
-[![Desktop Bridge](https://img.shields.io/badge/Desktop-FastAPI%20%2B%20PySide6%20HUD-38BDF8?style=for-the-badge&logo=python&logoColor=white)](geanz-jarvis/)
+[![MCP Server](https://img.shields.io/badge/MCP-7%20Tools-6366F1?style=for-the-badge)](geanz-jarvis/geanz_mcp.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
 
 <p>
@@ -19,7 +21,8 @@
   <a href="README.id.md">🇮🇩 Baca dalam Bahasa Indonesia</a> ·
   <a href="#live-showcase">Live Showcase</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#why-geanz">Why GEANZ</a> ·
+  <a href="BENCHMARKS.md">Benchmarks (160 Checks)</a> ·
+  <a href="#4-mcp-server-for-claude-code--cursor--antigravity">MCP Server</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#security--privacy">Security</a>
 </p>
@@ -42,13 +45,14 @@ Most open-source phone automation agents are slow desktop Python scripts that re
   - **Security**: Host/IP SSRF blocking (private IPv4, loopback, link-local, metadata, IPv6-mapped), PIN lockout rate-limiter, secret/OTP redaction, hardened XML parser, and strict shell/PowerShell allowlists.
 - **Instant Background Messaging**: Replies directly to incoming WhatsApp/chat notifications via Android `RemoteInput` (`reply_notification` / `smart_reply_chat`) without launching the target app UI, and resolves contacts via `ContactsContract` when opening direct chats.
 - **True Multi-Turn Persistent Memory**: Combines SQLite `user_profile` facts + `memories_fts` full-text search + multi-turn LLM payloads (`contents[]` / `messages[]`) + Android ↔ Desktop `/api/profile` sync.
+- **Global Bilingual UI (`EN / ID`) + MCP Server**: Both Android WebView and Desktop Studio auto-detect device/browser language with a 1-tap `EN / ID` header switch, and [`geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) exposes 7 Rust-backed tools (`geanz_*`) to Claude Code, Cursor, Codex, and Antigravity over stdio JSON-RPC.
 
 ---
 
 ## Live Showcase
 
 > [!NOTE]
-> Captured directly from the production **Android (`Obsidian Pro`)** and **Desktop (`GEANZ Studio`)** interfaces using privacy-safe demo inputs (zero real messages, tokens, or personal telemetry).
+> Captured directly from the production **Android (`Obsidian Pro`)** and **Desktop (`GEANZ Studio`)** interfaces in **English mode (`EN`)** using privacy-safe demo inputs (zero real messages, tokens, or personal telemetry).
 
 <div align="center">
 
@@ -58,11 +62,27 @@ Most open-source phone automation agents are slow desktop Python scripts that re
 
 <br /><br />
 
-### Dual-Cockpit Architecture Overview (Android v7.3.2 & Desktop Neural Bridge)
+### Dual-Cockpit Architecture Overview (Android v7.3.2 & Desktop Neural Bridge + MCP)
 
 <img src="assets/geanz-showcase.png" alt="GEANZ v7.3.2 Android App & Desktop Neural Studio UI Showcase" width="100%" />
 
 </div>
+
+---
+
+## Benchmarks & Verification
+
+Verified across **140 automated tests (`87` Android + `31` Python/MCP + `22` Rust)** and a **20/20 (`100%`) deterministic security & logic eval suite** — zero failing or skipped checks. See full reproducible hardware results in [`BENCHMARKS.md`](BENCHMARKS.md):
+
+| Operation (`geanz_core --release`) | Avg Latency | Throughput |
+| :--- | :---: | :---: |
+| `security_ssrf_url_guard` (loopback, LAN, metadata, IPv6-mapped) | **0.455 µs** | 2,198,285 ops/s |
+| `vision_dhash64_96x54` (64-bit frame-diff hash) | **0.176 µs** | 5,695,734 ops/s |
+| `memory_extract_profile_facts` (0ms zero-LLM identity extractor) | **10.325 µs** | 96,853 ops/s |
+| `security_redact_secrets` (OTP + API key scrubbing) | **10.166 µs** | 98,369 ops/s |
+| `vision_moba_frame_classifier_96x54` (MOBA combat & cooldown radar) | **78.039 µs** | 12,814 ops/s |
+| `memory_bm25_rank_200_lessons` (BM25 + Reflexion decay) | **951.500 µs** | 1,051 ops/s |
+| `security_parse_ui_xml_100_nodes` (`password="true"` strip + `>` XML) | **1,243.361 µs** | 804 ops/s |
 
 ---
 
@@ -129,6 +149,26 @@ copy config.example.json data\config.json
 # Launch Desktop Server + LAN HTTPS Bridge (auto-generates ECDSA cert + SPKI pin)
 python run.py --lan
 ```
+
+### 4. MCP Server (for Claude Code / Cursor / Antigravity)
+
+Run GEANZ directly inside any MCP-compatible AI IDE via [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py):
+
+```json
+{
+  "mcpServers": {
+    "geanz": {
+      "command": "geanz-jarvis/.venv/Scripts/python.exe",
+      "args": ["geanz-jarvis/geanz_mcp.py"],
+      "env": {
+        "GEANZ_BRIDGE_URL": "http://127.0.0.1:8787"
+      }
+    }
+  }
+}
+```
+
+Available tools: `geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, and `geanz_parse_ui_tree`.
 
 ---
 

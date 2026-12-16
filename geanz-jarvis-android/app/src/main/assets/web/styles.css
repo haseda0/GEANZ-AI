@@ -461,7 +461,7 @@ html, body {
   flex-shrink: 0;
 }
 
-.brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.brand-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; margin-right: 6px; }
 .brand-clay-dot {
   width: 39px;
   height: 39px;
@@ -477,7 +477,7 @@ html, body {
 
 .brand-title {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.2px;
   color: var(--ink-primary);
@@ -494,7 +494,7 @@ html, body {
   text-overflow: ellipsis;
 }
 
-.top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
 .clay-pill, .clay-icon-btn, .tab-btn, .mode-chip, .quick-chip, .dock-clay-btn, .send-clay-btn, .clay-cta, .clay-btn-soft, .clay-danger, .mini-clay-btn {
   cursor: pointer;
@@ -512,19 +512,36 @@ html, body {
   align-items: center;
   gap: 5px;
   height: 36px;
-  padding: 0 11px;
+  padding: 0 9px;
   border-radius: 999px;
   background: var(--surface-card);
   color: var(--ink-muted);
   border: 1.5px solid var(--border-soft);
   box-shadow: var(--shadow-pill);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
 }
 .wake-pill.active {
   color: var(--accent-ok-fg);
   background: var(--accent-ok-soft);
   border-color: rgba(62, 213, 152, 0.45);
+}
+
+.lang-pill {
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  border: 1.5px solid var(--border-soft);
+  box-shadow: var(--shadow-pill);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.lang-pill:hover {
+  border-color: var(--border-glow);
+  color: var(--accent-1);
 }
 
 .clay-icon-btn {
@@ -1360,7 +1377,8 @@ html, body {
   .brand-clay-dot { width: 32px; height: 32px; border-radius: 10px; }
   .brand-title { font-size: 14px; }
   .brand-sub { display: none; }
-  .wake-pill, .clay-icon-btn { height: 31px; }
+  .wake-pill, .lang-pill, .clay-icon-btn { height: 31px; }
+  .lang-pill { padding: 0 7px; font-size: 10.5px; }
   .clay-icon-btn { width: 31px; border-radius: 10px; }
 
   .tab-bar { margin: 0 14px 4px; padding: 3px; gap: 5px; }

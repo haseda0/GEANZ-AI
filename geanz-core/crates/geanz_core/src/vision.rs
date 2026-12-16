@@ -817,4 +817,14 @@ mod tests {
         assert_eq!(combat.recommended_action, MOBA_ACT_COMBAT_ATTACK);
         assert!(combat.skill1_ready);
     }
+
+    #[test]
+    fn vision_handles_empty_or_mismatched_buffers_without_panicking() {
+        assert!(downsample_rgba_to_argb_grid(&[], 0, 0, 32, 16).is_empty());
+        assert_eq!(compute_dhash_64(&[], 0, 0), 0);
+        let ins = analyze_argb_grid(&[], 0, 0);
+        assert!(!ins.looks_like_3d_fps);
+        let moba = analyze_moba_frame(&[], 0, 0);
+        assert_eq!(moba.phase, MOBA_PHASE_UNKNOWN);
+    }
 }

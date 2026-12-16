@@ -7,8 +7,10 @@
 [![Creator](https://img.shields.io/badge/Karya%20Estetik-Haseda%20(@haseda0)-E5B96F?style=for-the-badge&logo=github&logoColor=090B10)](https://github.com/haseda0)
 [![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=for-the-badge&label=Download%20APK&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
+[![Tests](https://img.shields.io/badge/Tests-140%20Lulus-22C55E?style=for-the-badge)](BENCHMARKS.md)
+[![Eval](https://img.shields.io/badge/Eval%20Keamanan-20%2F20%20(100%25)-38BDF8?style=for-the-badge)](BENCHMARKS.md)
 [![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=for-the-badge&logo=rust&logoColor=white)](geanz-core/)
-[![Desktop Bridge](https://img.shields.io/badge/Desktop-FastAPI%20%2B%20PySide6%20HUD-38BDF8?style=for-the-badge&logo=python&logoColor=white)](geanz-jarvis/)
+[![MCP Server](https://img.shields.io/badge/MCP-7%20Tools-6366F1?style=for-the-badge)](geanz-jarvis/geanz_mcp.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
 
 <p>
@@ -18,8 +20,9 @@
 <p>
   <a href="README.md">🇺🇸 English Version</a> ·
   <a href="#demo--tampilan">Demo UI</a> ·
+  <a href="BENCHMARKS.md">Benchmark (160 Cek)</a> ·
+  <a href="#4-mcp-server-claude-code--cursor--antigravity">MCP Server</a> ·
   <a href="#arsitektur">Arsitektur</a> ·
-  <a href="#keunggulan-utama">Keunggulan</a> ·
   <a href="#cara-menjalankan">Cara Menjalankan</a> ·
   <a href="#keamanan">Keamanan</a>
 </p>
@@ -40,13 +43,14 @@ Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB
   - **Security**: Blokir SSRF host privat/loopback/metadata/IPv6-mapped, *rate limiter* PIN LAN, redaksi OTP & API key otomatis, serta *allowlist* perintah shell/PowerShell.
 - **Balas Chat Kilat di Latar Belakang**: Membalas notifikasi WhatsApp aktif langsung via `RemoteInput` Android (`<150ms` tanpa membuka UI aplikasi) dan mencari nomor kontak via `ContactsContract` saat membuka chat baru.
 - **Memori Persisten & Multi-Turn Sejati**: SQLite `user_profile` + pencarian teks penuh **FTS5** + riwayat `contents[]`/`messages[]` + sinkronisasi profil Android ↔ Desktop `/api/profile`.
+- **UI Dwibahasa (`ID / EN`) + MCP Server**: Antarmuka Android & Desktop otomatis menyesuaikan bahasa perangkat/browser (plus tombol sakelar `ID / EN`), serta dilengkapi [`geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) (`7` tool Rust `geanz_*`) untuk Claude Code, Cursor, Codex, dan Antigravity.
 
 ---
 
 ## Demo & Tampilan
 
 > [!NOTE]
-> Dirender langsung dari UI produksi **Android (`Obsidian Pro`)** dan **Desktop (`GEANZ Studio`)** menggunakan data simulasi yang sepenuhnya aman (bebas dari chat asli, notifikasi pribadi, maupun kredensial).
+> Dirender langsung dari UI produksi **Android (`Obsidian Pro`)** dan **Desktop (`GEANZ Studio`)** dalam mode global Inggris (`EN`) menggunakan data simulasi yang sepenuhnya aman (bebas dari chat asli, notifikasi pribadi, maupun kredensial).
 
 <div align="center">
 
@@ -109,6 +113,28 @@ mkdir data
 copy config.example.json data\config.json
 python run.py --lan
 ```
+
+### 4. MCP Server (Claude Code / Cursor / Antigravity)
+
+Gunakan [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) sebagai MCP server `stdio` (`7` tool: `geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, `geanz_parse_ui_tree`):
+
+```json
+{
+  "mcpServers": {
+    "geanz": {
+      "command": "geanz-jarvis/.venv/Scripts/python.exe",
+      "args": ["geanz-jarvis/geanz_mcp.py"],
+      "env": {
+        "GEANZ_BRIDGE_URL": "http://127.0.0.1:8787"
+      }
+    }
+  }
+}
+```
+
+### Ringkasan Benchmark ([`BENCHMARKS.md`](BENCHMARKS.md))
+
+Terverifikasi lewat **140 tes otomatis (`87` Android + `31` Python/MCP + `22` Rust)** dan **20/20 (`100%`) eval keamanan/logika** dengan 0 kegagalan. Detail latensi per modul Rust `--release` (mulai `0.176 µs` untuk `dHash64` hingga `1.24 ms` untuk parser XML 100-node) terdokumentasi di [`BENCHMARKS.md`](BENCHMARKS.md).
 
 ---
 

@@ -41,7 +41,80 @@
     lastAssistantDiv: null,
     es: null,
     hasUserMessage: false,
+    lang: (() => {
+      try {
+        const qp = new URLSearchParams(window.location.search || '').get('lang');
+        if (qp === 'en' || qp === 'id') return qp;
+        const saved = lsGet('geanz_lang', '');
+        if (saved === 'en' || saved === 'id') return saved;
+        return (navigator.language || 'id').toLowerCase().startsWith('id') ? 'id' : 'en';
+      } catch (_) {
+        return 'id';
+      }
+    })(),
   };
+
+  function tr(idText, enText) {
+    return state.lang === 'en' ? enText : idText;
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang === 'en' ? 'en' : 'id';
+    lsSet('geanz_lang', state.lang);
+    document.documentElement.lang = state.lang;
+    if (els.langToggle) els.langToggle.textContent = state.lang.toUpperCase();
+
+    const pairs = [
+      ['.mode-btn[data-mode="jarvis"]', 'Cepat', 'Fast'],
+      ['.tele-cell:nth-child(3) .tele-k', 'Daya', 'Power'],
+      ['#vision-label', 'Layar Desktop', 'Desktop Screen'],
+      ['#btn-shot', 'Tangkap', 'Capture'],
+      ['#btn-analyze-screen', 'Analisa', 'Analyze'],
+      ['.ctrl-row > span', 'Mikrofon Aktif', 'Active Mic'],
+      ['.toggle-pair label:nth-child(2) span', 'Efek Suara', 'SFX'],
+      ['.toggle-pair label:nth-child(3) span', 'Suara Balasan', 'Voice Reply'],
+      ['#btn-clear-chat', 'Bersihkan', 'Clear'],
+      ['#btn-open-drawer', 'Memori, Skill & Setelan', 'Memory, Skills & Settings'],
+      ['#hero-greeting', 'Siap kerja bareng hari ini, Haseda?', 'Ready to build today?'],
+      ['.hero-desc', 'Ngobrol santai tetap ringan tanpa bertele-tele; saat butuh debug kode, strategi, riset web, atau kendali layar, Auto-Skill langsung aktif otomatis.', 'Chat stays fast and direct; when you need code debugging, strategy, live web research, or desktop control, Auto-Skills activate automatically.'],
+      ['.skill-card:nth-child(1) strong', 'Obrolan Santai', 'Quick Chat'],
+      ['.skill-card:nth-child(1) small', 'Cek kabar & pantau laptop', 'Health check & laptop pulse'],
+      ['.skill-card:nth-child(2) strong', 'Otak Strategi', 'Strategy Brain'],
+      ['.skill-card:nth-child(2) small', 'First-principles & rekomendasi', 'First-principles & planning'],
+      ['.skill-card:nth-child(3) strong', 'Debug & Kode', 'Debug & Code'],
+      ['.skill-card:nth-child(3) small', 'Akar masalah, Python & Unity', 'Root cause, Rust & Python'],
+      ['.skill-card:nth-child(4) strong', 'Brainstorm Ide', 'Brainstorm Ideas'],
+      ['.skill-card:nth-child(4) small', 'Tradeoff konsep & inovasi', 'Architecture tradeoffs'],
+      ['.skill-card:nth-child(5) strong', 'Riset Web Live', 'Live Web Search'],
+      ['.skill-card:nth-child(5) small', 'Ringkasan berita & fakta baru', 'Fresh news & tech facts'],
+      ['.skill-card:nth-child(6) strong', 'UFO³ Visual', 'UFO³ Visual'],
+      ['.skill-card:nth-child(6) small', 'Kendali layar Windows otomatis', 'Autonomous desktop GUI'],
+      ['.quick-chips .q-chip:nth-child(1)', 'Status Laptop', 'PC Status'],
+      ['.quick-chips .q-chip:nth-child(2)', 'Analisa Layar', 'Analyze Screen'],
+      ['.quick-chips .q-chip:nth-child(3)', 'Putar Musik', 'Play Music'],
+      ['.quick-chips .q-chip:nth-child(4)', 'Bersihkan RAM', 'Free RAM'],
+      ['.quick-chips .q-chip:nth-child(5)', 'Rapikan Downloads', 'Sort Downloads'],
+      ['#mic-label', 'Bicara', 'Speak'],
+      ['.upload-btn span', 'Foto', 'Image'],
+      ['.send-btn', 'Kirim', 'Send'],
+      ['.drawer-head h2', 'Panel Kontrol GEANZ', 'GEANZ Control Panel'],
+      ['#btn-close-drawer', 'Tutup', 'Close'],
+      ['.dtab[data-tab="tab-mem"]', 'Memori & Makro', 'Memory & Macros'],
+      ['.dtab[data-tab="tab-learn"]', 'Skill & Belajar', 'Skills & Learning'],
+      ['.dtab[data-tab="tab-docs"]', 'Dokumen & WA', 'Docs & Bridge'],
+      ['.dtab[data-tab="tab-cfg"]', 'API Keys & Sistem', 'API Keys & System'],
+    ];
+    pairs.forEach(([sel, idTxt, enTxt]) => {
+      const node = qs(sel);
+      if (node) node.textContent = tr(idTxt, enTxt);
+    });
+    if (els.input) {
+      els.input.placeholder = tr('Ketik perintah, tanya kode, atau ngobrol santai... (tekan /)', 'Type a command, ask about code, or chat... (press /)');
+    }
+    if (!state.listening) {
+      setPhase(state.phase, state.phase === 'idle' ? tr('Klik core atau tekan Ctrl+Alt+Space', 'Click orb or press Ctrl+Alt+Space') : '');
+    }
+  }
 
   const els = {
     edge: qs('#ambient-edge'),
@@ -72,6 +145,7 @@
     waPill: qs('#wa-pill'),
     skillPill: qs('#skill-pill'),
     stopUfo: qs('#btn-stop-ufo'),
+    langToggle: qs('#btn-lang-toggle'),
     clearChat: qs('#btn-clear-chat'),
     themeBtn: qs('#btn-theme-toggle'),
     themeStudioBtn: qs('#btn-theme-studio'),
@@ -391,7 +465,16 @@
 
   function setPhase(phase, caption) {
     state.phase = phase || 'idle';
-    const labels = {
+    const labels = state.lang === 'en' ? {
+      idle: 'Ready',
+      listening: 'Listening',
+      transcribing: 'Transcribing',
+      thinking: 'Thinking',
+      executing: 'Executing',
+      ufo_running: 'UFO³ Active',
+      speaking: 'Speaking',
+      error: 'Issue',
+    } : {
       idle: 'Siap',
       listening: 'Mendengarkan',
       transcribing: 'Transkripsi',
@@ -650,7 +733,7 @@
     const div = document.createElement('div');
     div.className = `msg ${role}`;
     const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    const who = role === 'user' ? 'Anda' : role === 'assistant' ? (meta.source || 'GEANZ') : 'Sistem';
+    const who = role === 'user' ? tr('Anda', 'You') : role === 'assistant' ? (meta.source || 'GEANZ') : tr('Sistem', 'System');
 
     const head = document.createElement('div');
     head.className = 'msg-head';
@@ -702,8 +785,9 @@
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'msg-action-btn';
-      copyBtn.textContent = 'Salin';
-      copyBtn.addEventListener('click', () => copyTextSafe(text || '', copyBtn, 'Salin'));
+      const copyLbl = tr('Salin', 'Copy');
+      copyBtn.textContent = copyLbl;
+      copyBtn.addEventListener('click', () => copyTextSafe(text || '', copyBtn, copyLbl));
       actionsRow.appendChild(copyBtn);
       div.appendChild(actionsRow);
       if (meta.has_voice) {
@@ -721,7 +805,7 @@
 
   function playReplyAudio(voiceFile = '') {
     if (!state.voiceEnabled) {
-      if (!state.listening) setPhase('idle', 'Klik core atau tekan Ctrl+Alt+Space');
+      if (!state.listening) setPhase('idle', tr('Klik core atau tekan Ctrl+Alt+Space', 'Click orb or press Ctrl+Alt+Space'));
       return;
     }
     setPhase('speaking', 'Berbicara...');
@@ -1072,14 +1156,14 @@
       if (state.voiceEnabled) {
         playReplyAudio(early.voice_file || '');
       } else {
-        setPhase('idle', 'Klik core atau tekan Ctrl+Alt+Space');
+        setPhase('idle', tr('Klik core atau tekan Ctrl+Alt+Space', 'Click orb or press Ctrl+Alt+Space'));
       }
       return;
     }
     if (data.has_voice && state.voiceEnabled) {
       playReplyAudio(data.voice_file || '');
     } else if (!data.voice_pending || !state.voiceEnabled) {
-      setPhase('idle', 'Klik core atau tekan Ctrl+Alt+Space');
+      setPhase('idle', tr('Klik core atau tekan Ctrl+Alt+Space', 'Click orb or press Ctrl+Alt+Space'));
     }
   }
 
@@ -1092,7 +1176,7 @@
     };
     els.shotImg.onerror = () => {};
     els.shotImg.src = src;
-    els.visionLabel.textContent = ufoJobId ? 'Visi UFO³ (Live)' : 'Layar Desktop';
+    els.visionLabel.textContent = ufoJobId ? tr('Visi UFO³ (Live)', 'UFO³ Vision (Live)') : tr('Layar Desktop', 'Desktop Screen');
   }
 
   function updateUfoTracker(job) {
@@ -1165,12 +1249,12 @@
 
       const ufoOk = Boolean(d.ufo3?.installed);
       els.subtitle.textContent = ufoOk ? 'Gemini 3.5 + Auto-Skills + UFO³' : 'Gemini 3.5 + Auto-Skills';
-      els.ufoPill.textContent = ufoOk ? 'UFO³: Siap' : 'UFO³: Nonaktif';
+      els.ufoPill.textContent = ufoOk ? tr('UFO³: Siap', 'UFO³: Ready') : tr('UFO³: Nonaktif', 'UFO³: Off');
       els.ufoPill.className = 'chip-pill ' + (ufoOk ? 'ok' : '');
 
       const ws = d.wa_status || {};
       const waOn = Boolean(ws.listener_active || ws.paired);
-      els.waPill.textContent = ws.listener_active ? 'WA: Aktif' : (ws.paired ? 'WA: Paired' : 'WA: Offline');
+      els.waPill.textContent = ws.listener_active ? tr('WA: Aktif', 'Bridge: Active') : (ws.paired ? tr('WA: Paired', 'Bridge: Paired') : tr('WA: Offline', 'Bridge: Offline'));
       els.waPill.className = 'chip-pill ' + (waOn ? 'ok' : '');
       const waTxt = qs('#wa-state-text');
       if (waTxt) {
@@ -1196,7 +1280,9 @@
     try {
       const d = await fetchJson('/api/live/state', {}, false);
       applyTelemetry(d.telemetry || {});
-      els.activeWin.textContent = d.active_window ? `Jendela aktif: ${d.active_window}` : 'Jendela aktif: —';
+      els.activeWin.textContent = d.active_window
+        ? `${tr('Jendela aktif:', 'Active window:')} ${d.active_window}`
+        : tr('Jendela aktif: —', 'Active window: —');
       updateUfoTracker(d.active_job);
     } catch (_) {
     } finally {
@@ -1230,7 +1316,7 @@
         }
         if (msg.phase && !state.listening) {
           if (msg.phase === 'speaking' && !state.voiceEnabled) {
-            if (msg.kind === 'voice_ready' || msg.kind === 'snapshot') setPhase('idle', 'Klik core atau tekan Ctrl+Alt+Space');
+            if (msg.kind === 'voice_ready' || msg.kind === 'snapshot') setPhase('idle', tr('Klik core atau tekan Ctrl+Alt+Space', 'Click orb or press Ctrl+Alt+Space'));
           } else {
             setPhase(msg.phase, msg.detail || msg.title || '');
           }
@@ -1833,7 +1919,14 @@
     }
   });
 
+  if (els.langToggle) {
+    els.langToggle.addEventListener('click', () => {
+      applyLanguage(state.lang === 'id' ? 'en' : 'id');
+    });
+  }
+
   // Boot
+  applyLanguage(state.lang);
   refreshMics();
   loadOverview();
   pollLiveState();
