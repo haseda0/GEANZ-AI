@@ -17,6 +17,7 @@
 
 <p>
   <a href="README.id.md">🇮🇩 Baca dalam Bahasa Indonesia</a> ·
+  <a href="#live-showcase">Live Showcase</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#why-geanz">Why GEANZ</a> ·
   <a href="#quick-start">Quick Start</a> ·
@@ -41,6 +42,27 @@ Most open-source phone automation agents are slow desktop Python scripts that re
   - **Security**: Host/IP SSRF blocking (private IPv4, loopback, link-local, metadata, IPv6-mapped), PIN lockout rate-limiter, secret/OTP redaction, hardened XML parser, and strict shell/PowerShell allowlists.
 - **Instant Background Messaging**: Replies directly to incoming WhatsApp/chat notifications via Android `RemoteInput` (`reply_notification` / `smart_reply_chat`) without launching the target app UI, and resolves contacts via `ContactsContract` when opening direct chats.
 - **True Multi-Turn Persistent Memory**: Combines SQLite `user_profile` facts + `memories_fts` full-text search + multi-turn LLM payloads (`contents[]` / `messages[]`) + Android ↔ Desktop `/api/profile` sync.
+
+---
+
+## Live Showcase
+
+> [!NOTE]
+> Captured directly from the production **Android (`Obsidian Pro`)** and **Desktop (`GEANZ Studio`)** interfaces using privacy-safe demo inputs (zero real messages, tokens, or personal telemetry).
+
+<div align="center">
+
+### Interactive Workflow Demo (0ms Memory → Background `RemoteInput` → Shizuku → Turbo Vision)
+
+<img src="assets/geanz-demo.gif" alt="GEANZ Live Demo — 0ms Memory, RemoteInput Fast-Path, Shizuku Shell & Rust Game Vision" width="100%" />
+
+<br /><br />
+
+### Dual-Cockpit Architecture Overview (Android v7.3.2 & Desktop Neural Bridge)
+
+<img src="assets/geanz-showcase.png" alt="GEANZ v7.3.2 Android App & Desktop Neural Studio UI Showcase" width="100%" />
+
+</div>
 
 ---
 

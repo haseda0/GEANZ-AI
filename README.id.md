@@ -17,6 +17,7 @@
 
 <p>
   <a href="README.md">🇺🇸 English Version</a> ·
+  <a href="#demo--tampilan">Demo UI</a> ·
   <a href="#arsitektur">Arsitektur</a> ·
   <a href="#keunggulan-utama">Keunggulan</a> ·
   <a href="#cara-menjalankan">Cara Menjalankan</a> ·
@@ -39,6 +40,27 @@ Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB
   - **Security**: Blokir SSRF host privat/loopback/metadata/IPv6-mapped, *rate limiter* PIN LAN, redaksi OTP & API key otomatis, serta *allowlist* perintah shell/PowerShell.
 - **Balas Chat Kilat di Latar Belakang**: Membalas notifikasi WhatsApp aktif langsung via `RemoteInput` Android (`<150ms` tanpa membuka UI aplikasi) dan mencari nomor kontak via `ContactsContract` saat membuka chat baru.
 - **Memori Persisten & Multi-Turn Sejati**: SQLite `user_profile` + pencarian teks penuh **FTS5** + riwayat `contents[]`/`messages[]` + sinkronisasi profil Android ↔ Desktop `/api/profile`.
+
+---
+
+## Demo & Tampilan
+
+> [!NOTE]
+> Dirender langsung dari UI produksi **Android (`Obsidian Pro`)** dan **Desktop (`GEANZ Studio`)** menggunakan data simulasi yang sepenuhnya aman (bebas dari chat asli, notifikasi pribadi, maupun kredensial).
+
+<div align="center">
+
+### Alur Demo Otomasi (Memori 0ms → `RemoteInput` Latar Belakang → Shizuku → Turbo Vision)
+
+<img src="assets/geanz-demo.gif" alt="Demo Interaktif GEANZ — Memori 0ms, RemoteInput Fast-Path, Shizuku Shell & Visi Rust" width="100%" />
+
+<br /><br />
+
+### Tampilan Dual-Cockpit (Android v7.3.2 & Desktop Neural Bridge)
+
+<img src="assets/geanz-showcase.png" alt="Showcase UI Android v7.3.2 & Desktop Neural Studio GEANZ" width="100%" />
+
+</div>
 
 ---
 
