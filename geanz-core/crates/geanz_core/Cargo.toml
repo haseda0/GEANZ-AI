@@ -1,0 +1,7 @@
+[package]
+name = "geanz_core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ignore = "0.4"

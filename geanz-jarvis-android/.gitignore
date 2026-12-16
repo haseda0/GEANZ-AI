@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+release/
+local.properties
+secrets.properties
+*.iml
+.idea/
+.DS_Store

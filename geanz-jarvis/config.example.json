@@ -1,0 +1,19 @@
+{
+  "jarvis_name": "GEANZ",
+  "whatsapp_phone": "",
+  "wa_listener_enabled": false,
+  "gemini_api_key": "",
+  "gemini_backup_keys": [],
+  "openai_compat_key": "",
+  "openai_compat_base_url": "https://openrouter.ai/api/v1",
+  "openai_compat_model": "nvidia/nemotron-3.5-super-vl:free",
+  "ollama_url": "http://localhost:11434",
+  "ollama_model": "",
+  "voice_name": "id-ID-GadisNeural",
+  "voice_reply_enabled": true,
+  "wa_voice_reply": false,
+  "sentinel_enabled": true,
+  "away_guard_enabled": false,
+  "require_pin_sensitive": true,
+  "pin_code": ""
+}

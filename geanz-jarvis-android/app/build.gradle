@@ -1,0 +1,74 @@
+plugins {
+    id 'com.android.application'
+}
+
+def secretsFile = rootProject.file('secrets.properties')
+def secrets = new Properties()
+if (secretsFile.exists()) {
+    secretsFile.withInputStream { secrets.load(it) }
+}
+
+static def quoteProp(Properties p, String k, String defVal = '') {
+    String v = p.getProperty(k, defVal) ?: ''
+    return '"' + v.replace('\\', '\\\\').replace('"', '\\"') + '"'
+}
+
+android {
+    namespace = "id.geanz.assistant"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId "id.geanz.assistant"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 32
+        versionName = "7.3.2"
+
+        buildConfigField "String", "DEFAULT_OPENAI_BASE", quoteProp(secrets, "OPENAI_COMPAT_BASE_URL", "https://openrouter.ai/api/v1")
+        buildConfigField "String", "DEFAULT_OPENAI_MODEL", quoteProp(secrets, "OPENAI_COMPAT_MODEL", "nvidia/nemotron-3.5-super-vl:free")
+        buildConfigField "String", "DEFAULT_ASSISTANT_NAME", quoteProp(secrets, "JARVIS_NAME", "GEANZ")
+        buildConfigField "String", "DEFAULT_REMOTE_URL", quoteProp(secrets, "REMOTE_URL", "")
+    }
+
+    buildFeatures {
+        buildConfig = true
+        aidl = true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField "String", "DEFAULT_GEMINI_KEY", quoteProp(secrets, "GEMINI_API_KEY")
+            buildConfigField "String", "DEFAULT_BACKUP_GEMINI_KEYS", quoteProp(secrets, "GEMINI_BACKUP_KEYS")
+            buildConfigField "String", "DEFAULT_OPENAI_KEY", quoteProp(secrets, "OPENAI_COMPAT_KEY")
+            buildConfigField "String", "DEFAULT_REMOTE_PIN", quoteProp(secrets, "REMOTE_PIN", "")
+        }
+        release {
+            buildConfigField "String", "DEFAULT_GEMINI_KEY", '""'
+            buildConfigField "String", "DEFAULT_BACKUP_GEMINI_KEYS", '""'
+            buildConfigField "String", "DEFAULT_OPENAI_KEY", '""'
+            buildConfigField "String", "DEFAULT_REMOTE_PIN", '""'
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+
+configurations.configureEach {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}

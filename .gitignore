@@ -1,0 +1,47 @@
+# Strict allowlist root .gitignore: prevents personal files/archives outside GEANZ from ever being tracked.
+/*
+
+!.gitignore
+!README.md
+!README.id.md
+!LICENSE
+!CONTRIBUTING.md
+!SECURITY.md
+!.github/
+!assets/
+!geanz-core/
+!geanz-jarvis/
+!geanz-jarvis-android/
+
+# Global OS, IDE, secrets & binary guards
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*.swp
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env
+.env.*
+secrets.properties
+local.properties
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+target/
+build/
+.gradle/
+.venv/
+release/
+*.apk
+*.aab
+*.zip
+
+# Keep prebuilt Android Rust JNI libraries so Android builds work out-of-the-box without NDK
+!geanz-jarvis-android/app/src/main/jniLibs/
+!geanz-jarvis-android/app/src/main/jniLibs/**

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.GeanzAssistant" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/geanz_clay_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
+        <item name="colorPrimary">@color/geanz_clay_coral</item>
+        <item name="colorPrimaryDark">@color/geanz_clay_bg</item>
+        <item name="colorAccent">@color/geanz_clay_coral</item>
+    </style>
+</resources>

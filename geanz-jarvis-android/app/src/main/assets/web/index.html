@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+  <title>GEANZ Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-Screen Ambient Luxury Blobs & Eye-Comfort Warm Shield -->
+  <div class="clay-backdrop" aria-hidden="true">
+    <div class="blob blob-sky"></div>
+    <div class="blob blob-peach"></div>
+    <div class="blob blob-mint"></div>
+  </div>
+  <div id="eye-shield" class="eye-shield" aria-hidden="true"></div>
+  <div id="ambient-edge" class="ambient-edge" aria-hidden="true"></div>
+  <div id="toast-pill" class="toast-pill hidden" role="status"></div>
+
+  <div class="app-shell">
+    <!-- Top Floating Clay Header -->
+    <header class="top-bar">
+      <div class="brand-left">
+        <div class="brand-clay-dot" aria-hidden="true">
+          <svg viewBox="24 24 60 60" class="svg-ico" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="mobTop" x1="15%" y1="15%" x2="85%" y2="80%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="55%" stop-color="#E0F2FE"/>
+                <stop offset="100%" stop-color="#67E8F9"/>
+              </linearGradient>
+              <linearGradient id="mobBot" x1="20%" y1="30%" x2="88%" y2="90%">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="55%" stop-color="#2563EB"/>
+                <stop offset="100%" stop-color="#4338CA"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#mobTop)" d="M73.4,37.8 C69.0,31.2 61.7,27.5 53.5,27.5 C37.8,27.5 27.5,38.0 27.5,54.0 C27.5,58.2 28.2,62.0 29.5,65.4 L39.7,59.7 C38.7,57.9 38.2,56.0 38.2,54.0 C38.2,44.2 44.0,37.7 53.5,37.7 C58.6,37.7 62.6,39.7 65.2,43.2 Z"/>
+            <path fill="url(#mobBot)" d="M31.6,69.8 C35.8,76.6 43.4,80.5 53.5,80.5 C65.8,80.5 75.2,74.2 78.6,62.4 L79.4,51.4 L54.8,51.4 L50.8,60.6 L68.3,60.6 C66.0,67.2 60.4,70.3 53.5,70.3 C47.4,70.3 43.0,67.8 40.8,64.1 Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="brand-title" class="brand-title">GEANZ Assistant</h1>
+          <div id="engine-sub" class="brand-sub">Siap menemani harimu</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-wake" class="clay-pill wake-pill" type="button" aria-label="Mode Suara Hai Geanz">
+          <svg viewBox="0 0 24 24" class="svg-ico-sm" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+          <span id="wake-label">Hai Geanz</span>
+        </button>
+
+        <button id="btn-theme-cycle" class="clay-icon-btn" type="button" aria-label="Ganti Tema Mewah" title="Ganti Tema Cepat">
+          <svg viewBox="0 0 24 24" class="svg-ico-sm" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/>
+          </svg>
+        </button>
+
+        <button id="btn-voice-toggle" class="clay-icon-btn" type="button" aria-label="Suara Balasan">
+          <svg id="ico-vol-on" viewBox="0 0 24 24" class="svg-ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="ico-vol-off" viewBox="0 0 24 24" class="svg-ico-sm hidden" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Clay Segmented Tabs -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="cockpit" type="button">
+        <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Asisten</span>
+      </button>
+      <button class="tab-btn" data-tab="memory" type="button">
+        <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
+        <span>Memori</span>
+      </button>
+      <button class="tab-btn" data-tab="settings" type="button">
+        <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Setelan</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: ASISTEN -->
+    <main id="tab-cockpit" class="tab-panel active">
+      <!-- Squishy 3D Clay Buddy Card -->
+      <section id="hero-card" class="clay-hero">
+        <div class="hero-top">
+          <div class="mascot-wrap">
+            <canvas id="mascot-canvas" width="210" height="210" aria-label="Inti Presisi GEANZ AI"></canvas>
+          </div>
+          <div class="hero-info">
+            <div class="hero-status-row">
+              <span id="phase-badge" class="status-pill" data-phase="idle">Siap</span>
+              <button id="btn-collapse-hero" class="mini-clay-btn" type="button" aria-label="Kecilkan kartu maskot">
+                <svg id="ico-chevron" viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+              </button>
+            </div>
+            <div id="reactor-caption" class="hero-caption">Ketuk aku atau nyalakan Hai Geanz</div>
+            <div class="tele-pills">
+              <div class="tele-chip"><span class="tele-k">Baterai</span><span id="stat-bat" class="tele-v">--%</span></div>
+              <div class="tele-chip"><span class="tele-k">RAM</span><span id="stat-ram" class="tele-v">--</span></div>
+              <div class="tele-chip"><span class="tele-k">Disk</span><span id="stat-disk" class="tele-v">--</span></div>
+              <div class="tele-chip"><span class="tele-k">Net</span><span id="stat-net" class="tele-v">--</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-row" role="group" aria-label="Mode Asisten">
+          <button class="mode-chip active" data-mode="auto" type="button">Pintar HP</button>
+          <button class="mode-chip" data-mode="super" type="button">Otak Super</button>
+          <button class="mode-chip" data-mode="research" type="button">Riset Live</button>
+          <button class="mode-chip" data-mode="remote" type="button">Kendali PC</button>
+          <button class="mode-chip mode-chip-godmode" data-mode="godmode" type="button">Godmode Council</button>
+        </div>
+      </section>
+
+      <!-- Proactive Chief-of-Staff Initiative Card -->
+      <section id="proactive-card" class="proactive-card hidden" aria-live="polite">
+        <div class="proactive-top">
+          <span class="proactive-tag">Inisiatif GEANZ</span>
+          <span id="proactive-title" class="proactive-title">Memindai kondisi...</span>
+          <button id="btn-proactive-dismiss" class="mini-clay-btn" type="button" aria-label="Tutup saran">✕</button>
+        </div>
+        <div id="proactive-reason" class="proactive-reason"></div>
+        <div class="proactive-actions">
+          <button id="btn-proactive-primary" class="clay-cta-sm" type="button">Jalankan</button>
+          <button id="btn-proactive-secondary" class="clay-btn-soft-sm" type="button">Briefing AI</button>
+        </div>
+      </section>
+
+      <!-- Quick Clay Action Chips -->
+      <div class="quick-strip">
+        <button class="quick-chip chip-lilac" data-cmd="mode pro delta force" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+          <span>Pro Game</span>
+        </button>
+        <button class="quick-chip chip-butter" data-cmd="apa yang sudah kamu pelajari" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+          <span>Ilmu AI</span>
+        </button>
+        <button class="quick-chip chip-mint" data-cmd="aktifkan mode dewa" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Mode Dewa</span>
+        </button>
+        <button class="quick-chip chip-lilac" data-cmd="aktifkan mode gaming" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+          <span>Boost Game</span>
+        </button>
+        <button class="quick-chip chip-mint" data-cmd="bersihkan total hp" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>Bersih Total</span>
+        </button>
+        <button class="quick-chip chip-butter" data-cmd="briefing pintar sekarang" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Briefing AI</span>
+        </button>
+        <button class="quick-chip chip-lilac" data-cmd="lihat layarku ada apa" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Analisa Layar</span>
+        </button>
+        <button class="quick-chip chip-peach" data-cmd="cek notifikasi masuk" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>Notif Masuk</span>
+        </button>
+        <button class="quick-chip chip-mint" data-cmd="bersihkan cache hp" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>Bersih Cache</span>
+        </button>
+        <button class="quick-chip chip-sky" data-cmd="rangkum berita terbaru di Indonesia hari ini" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Berita Live</span>
+        </button>
+        <button class="quick-chip chip-butter" data-cmd="cek pemakaian aplikasi" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Pemakaian HP</span>
+        </button>
+        <button class="quick-chip chip-peach" data-cmd="ringkas isi clipboard" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Clipboard AI</span>
+        </button>
+        <button class="quick-chip chip-sky" data-cmd="cek baterai dan RAM HP" type="button">
+          <svg viewBox="0 0 24 24" class="svg-ico-xs" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="18" height="12" rx="2"/><line x1="23" y1="13" x2="23" y2="11"/></svg>
+          <span>Status HP</span>
+        </button>
+      </div>
+
+      <!-- Chat Feed -->
+      <section id="chat-feed" class="chat-feed"></section>
+
+      <!-- Live Agent Progress Bar -->
+      <div id="agent-step-bar" class="agent-step-bar hidden">
+        <span class="clay-spinner"></span>
+        <span id="agent-step-text" class="flex-1">Sedang memproses...</span>
+        <button id="btn-stop-agent" class="mini-pill-btn stop-pill" type="button">Stop</button>
+      </div>
+
+      <!-- Pending Vision Preview -->
+      <div id="vision-preview-bar" class="vision-preview-bar hidden">
+        <img id="vision-thumb" alt="Lampiran gambar" />
+        <span class="vision-note">Foto siap dianalisa Vision AI</span>
+        <button id="btn-clear-vision" class="mini-clay-btn" type="button" aria-label="Hapus lampiran">✕</button>
+      </div>
+
+      <!-- Interim Voice Transcript -->
+      <div id="interim-bar" class="interim-bar hidden">
+        <span class="pulse-dot"></span>
+        <span id="interim-text">Mendengarkan...</span>
+      </div>
+
+      <!-- Bottom Plush Clay Input Dock -->
+      <form id="cmd-form" class="input-dock">
+        <button id="btn-camera" class="dock-clay-btn" type="button" aria-label="Foto Kamera" title="Ambil Foto Kamera">
+          <svg viewBox="0 0 24 24" class="svg-ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </button>
+        <button id="btn-vision" class="dock-clay-btn" type="button" aria-label="Pilih Galeri" title="Pilih Foto Galeri">
+          <svg viewBox="0 0 24 24" class="svg-ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </button>
+        <button id="btn-mic" class="dock-clay-btn mic-btn" type="button" aria-label="Dikte Suara Cepat" title="Dikte Suara Cepat">
+          <svg viewBox="0 0 24 24" class="svg-ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button id="btn-hd-mic" class="dock-clay-btn hd-mic-btn" type="button" aria-label="Rekam Suara HD Gemini" title="Suara HD AI (Tap Rekam / Tap Kirim)">
+          <svg viewBox="0 0 24 24" class="svg-ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+        </button>
+        <input id="cmd-input" type="text" placeholder="Tanya apa saja atau rekam HD..." autocomplete="off" />
+        <button id="btn-send" class="send-clay-btn" type="submit" aria-label="Kirim">
+          <svg viewBox="0 0 24 24" class="svg-ico-sm" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </main>
+
+    <!-- TAB 2: MEMORI -->
+    <section id="tab-memory" class="tab-panel scroll-panel">
+      <div class="clay-panel">
+        <h2>Simpan Catatan Pintar</h2>
+        <div class="field-row">
+          <input id="mem-input" type="text" placeholder="Contoh: PIN WiFi tamu geanz99" />
+          <button id="btn-add-mem" class="clay-cta" type="button">Simpan</button>
+        </div>
+      </div>
+      <div class="clay-panel">
+        <div class="card-head-row">
+          <h2>Memori Tersimpan</h2>
+          <span id="mem-count" class="count-pill">0</span>
+        </div>
+        <div id="mem-list" class="mem-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETELAN -->
+    <section id="tab-settings" class="tab-panel scroll-panel">
+      <div class="clay-panel theme-studio-panel">
+        <div class="card-head-row">
+          <h2>Studio Tema &amp; Tampilan</h2>
+          <span id="theme-active-badge" class="count-pill">Mode 1 · Klasik</span>
+        </div>
+        <div class="helper-box">
+          <b>Mode 1 (Klasik)</b> mempertahankan tampilan cerah asli, sedangkan <b>Mode 2 (Pro Mewah)</b> menghadirkan antarmuka gelap elegan &amp; kustom warna presisi yang nyaman di mata.
+        </div>
+
+        <div class="mode-theme-switch" role="group" aria-label="Pilih Mode Tampilan Utama">
+          <button id="btn-mode1-classic" type="button" class="mode-switch-pill active" data-mode-group="classic">Mode 1 · Klasik</button>
+          <button id="btn-mode2-pro" type="button" class="mode-switch-pill" data-mode-group="pro">Mode 2 · Pro Mewah</button>
+        </div>
+
+        <label class="field-label">Preset Tema (Mode 1 &amp; Mode 2)</label>
+        <div id="theme-preset-grid" class="theme-preset-grid" role="radiogroup" aria-label="Preset Tema">
+          <button type="button" class="theme-preset-btn active" data-theme-id="classic">
+            <span class="preset-dots"><i style="background:#EEF3FF"></i><i style="background:#FF6E93"></i></span>
+            <span class="preset-name">Mode 1 Klasik</span>
+          </button>
+          <button type="button" class="theme-preset-btn" data-theme-id="obsidian">
+            <span class="preset-dots"><i style="background:#0A0F1A"></i><i style="background:#38BDF8"></i></span>
+            <span class="preset-name">Obsidian Pro</span>
+          </button>
+          <button type="button" class="theme-preset-btn" data-theme-id="gold">
+            <span class="preset-dots"><i style="background:#0E1015"></i><i style="background:#D4A853"></i></span>
+            <span class="preset-name">Titanium Gold</span>
+          </button>
+          <button type="button" class="theme-preset-btn" data-theme-id="emerald">
+            <span class="preset-dots"><i style="background:#081412"></i><i style="background:#2DD4BF"></i></span>
+            <span class="preset-name">Emerald Noir</span>
+          </button>
+          <button type="button" class="theme-preset-btn" data-theme-id="champagne">
+            <span class="preset-dots"><i style="background:#F5F1E9"></i><i style="background:#2563EB"></i></span>
+            <span class="preset-name">Silk Ivory</span>
+          </button>
+        </div>
+
+        <label class="field-label">Kustomisasi Warna Aksen</label>
+        <div id="swatch-strip" class="swatch-strip">
+          <button type="button" class="swatch-dot" data-a1="#FF6E93" data-a2="#65C2FF" title="Classic Coral Sky" style="background:linear-gradient(135deg,#FF6E93,#65C2FF)"></button>
+          <button type="button" class="swatch-dot" data-a1="#38BDF8" data-a2="#0284C7" title="Obsidian Cyan" style="background:linear-gradient(135deg,#38BDF8,#0284C7)"></button>
+          <button type="button" class="swatch-dot" data-a1="#D4A853" data-a2="#9A7430" title="Titanium Gold" style="background:linear-gradient(135deg,#D4A853,#9A7430)"></button>
+          <button type="button" class="swatch-dot" data-a1="#2DD4BF" data-a2="#0D9488" title="Platinum Mint" style="background:linear-gradient(135deg,#2DD4BF,#0D9488)"></button>
+          <button type="button" class="swatch-dot" data-a1="#2563EB" data-a2="#1D4ED8" title="Royal Sapphire" style="background:linear-gradient(135deg,#2563EB,#1D4ED8)"></button>
+          <button type="button" class="swatch-dot" data-a1="#6366F1" data-a2="#4338CA" title="Executive Indigo" style="background:linear-gradient(135deg,#6366F1,#4338CA)"></button>
+        </div>
+
+        <div class="color-picker-row">
+          <label class="color-well">
+            <span>Aksen Utama</span>
+            <input id="cfg-accent-1" type="color" value="#FF6E93" aria-label="Pilih warna aksen utama" />
+          </label>
+          <label class="color-well">
+            <span>Cahaya Ring</span>
+            <input id="cfg-accent-2" type="color" value="#65C2FF" aria-label="Pilih warna ring core" />
+          </label>
+          <button id="btn-reset-theme" class="clay-btn-soft" type="button">Bawaan</button>
+        </div>
+
+        <div class="warmth-slider-row">
+          <div class="card-head-row">
+            <label class="field-label" for="cfg-warmth">Warm Eye Shield (Anti Silau Malam)</label>
+            <span id="cfg-warmth-val" class="pc-status">0%</span>
+          </div>
+          <input id="cfg-warmth" type="range" min="0" max="60" step="2" value="0" />
+        </div>
+      </div>
+
+      <div class="clay-panel">
+        <h2>Akses Penuh Perangkat (Full Control Hub)</h2>
+        <div class="helper-box">
+          Aktifkan izin di bawah agar GEANZ bisa mengetuk layar app lain, membalas chat notifikasi, membersihkan cache, &amp; mengontrol sistem HP sepenuhnya.
+        </div>
+        <div class="shizuku-row">
+          <div class="perm-meta">
+            <b>Pilot Kontrol Layar (Aksesibilitas)</b>
+            <span id="perm-a11y-text" class="pc-status">Mengecek...</span>
+          </div>
+          <button id="btn-perm-a11y" class="clay-btn-soft" type="button">Atur</button>
+        </div>
+        <div class="shizuku-row">
+          <div class="perm-meta">
+            <b>Pembaca &amp; Balas Notifikasi</b>
+            <span id="perm-notif-text" class="pc-status">Mengecek...</span>
+          </div>
+          <button id="btn-perm-notif" class="clay-btn-soft" type="button">Atur</button>
+        </div>
+        <div class="shizuku-row">
+          <div class="perm-meta">
+            <b>Shizuku System Bridge</b>
+            <span id="shizuku-status-text" class="pc-status">Mengecek Shizuku...</span>
+          </div>
+          <button id="btn-shizuku" class="clay-btn-soft" type="button">Izinkan Shizuku</button>
+        </div>
+        <div class="shizuku-row">
+          <div class="perm-meta">
+            <b>Agen Live Always-On &amp; Orb Mengambang</b>
+            <span id="live-agent-status-text" class="pc-status">Mengecek layanan live...</span>
+          </div>
+          <div class="field-row">
+            <button id="btn-live-toggle" class="clay-btn-soft" type="button">Nyalakan</button>
+            <button id="btn-live-overlay" class="clay-btn-soft" type="button">Izin Orb</button>
+            <button id="btn-live-autogrant" class="clay-btn-soft" type="button">Auto Shizuku</button>
+          </div>
+        </div>
+        <div class="shizuku-row">
+          <div class="perm-meta">
+            <b>Turbo Vision Game (30fps Hemat RAM)</b>
+            <span id="turbo-vision-status-text" class="pc-status">Opsional — Percepat MLBB &amp; FPS 10x</span>
+          </div>
+          <button id="btn-turbo-vision" class="clay-btn-soft" type="button">Aktifkan</button>
+        </div>
+        <div class="shizuku-row">
+          <div class="perm-meta">
+            <b>Kecerahan, Statistik &amp; File HP</b>
+            <span id="perm-sys-text" class="pc-status">Mengecek...</span>
+          </div>
+          <div class="field-row">
+            <button id="btn-perm-write" class="clay-btn-soft" type="button">Kecerahan</button>
+            <button id="btn-perm-usage" class="clay-btn-soft" type="button">Statistik</button>
+            <button id="btn-perm-files" class="clay-btn-soft" type="button">File</button>
+          </div>
+        </div>
+        <button id="btn-default-assist" class="clay-btn-soft full" type="button">Jadikan Asisten Default HP (Tombol Power)</button>
+      </div>
+
+      <div class="clay-panel">
+        <h2>Identitas &amp; Suara Neural</h2>
+        <label class="field-label" for="cfg-name">Nama Asisten (untuk panggilan "Hai ...")</label>
+        <input id="cfg-name" type="text" placeholder="GEANZ" />
+        <label class="field-label" for="cfg-tts-voice">Karakter Suara AI</label>
+        <div class="field-row">
+          <select id="cfg-tts-voice" class="clay-select flex-1">
+            <option value="id-ID-GadisNeural">Gadis Neural (Indonesia — Natural)</option>
+            <option value="id-ID-ArdiNeural">Ardi Neural (Indonesia — Tegas)</option>
+            <option value="en-US-AvaMultilingualNeural">Ava Multilingual (Indo-English)</option>
+            <option value="gemini:Kore">Gemini Studio Voice (Kore)</option>
+            <option value="android-local">Sistem Android (Offline Cepat)</option>
+          </select>
+          <button id="btn-test-voice" class="clay-btn-soft" type="button">Tes Suara</button>
+        </div>
+        <label class="check-row">
+          <input id="cfg-voice-reply" type="checkbox" />
+          <span>Bacakan jawaban dengan suara AI</span>
+        </label>
+      </div>
+
+      <div class="clay-panel">
+        <h2>Jembatan Remote Laptop (Wi-Fi / Hotspot)</h2>
+        <div class="helper-box">
+          1. Jalankan <b>GEANZ LAN Bridge (HP)</b> di Desktop laptop.<br/>
+          2. Pastikan HP &amp; laptop di Wi-Fi/Hotspot sama, lalu tekan <b>Cari IP</b> atau <b>Tes PC</b>.
+        </div>
+        <label class="check-row">
+          <input id="cfg-remote-en" type="checkbox" />
+          <span>Izinkan perintah awalan "di laptop: ..." saat mode Pintar HP</span>
+        </label>
+        <label class="field-label" for="cfg-remote-url">URL Server HTTPS Laptop (cek terminal Desktop)</label>
+        <input id="cfg-remote-url" type="url" placeholder="https://10.46.199.42:8795" />
+        <label class="field-label" for="cfg-remote-tls-pin">SHA-256 TLS Pin Laptop (64 hex dari terminal Desktop)</label>
+        <input id="cfg-remote-tls-pin" type="text" placeholder="Tempel fingerprint SHA-256..." autocomplete="off" />
+        <div class="field-row">
+          <button id="btn-discover-pc" class="clay-btn-soft flex-1" type="button">Cari IP Laptop</button>
+          <button id="btn-test-pc" class="clay-btn-soft flex-1" type="button">Tes Koneksi</button>
+        </div>
+        <div id="pc-status-text" class="pc-status">Status koneksi laptop belum diuji.</div>
+        <label class="field-label" for="cfg-remote-pin">PIN Keamanan Laptop</label>
+        <input id="cfg-remote-pin" type="password" placeholder="PIN 6-digit" autocomplete="off" />
+      </div>
+
+      <div class="clay-panel">
+        <h2>Otak AI & Vision (Mandiri di HP)</h2>
+        <label class="field-label" for="cfg-gemini">Gemini API Key (Utama + Vision)</label>
+        <input id="cfg-gemini" type="password" placeholder="AIza... / AQ...." autocomplete="off" />
+        <label class="field-label" for="cfg-openai-key">OpenRouter / Groq Key (Cadangan Otomatis)</label>
+        <input id="cfg-openai-key" type="password" placeholder="sk-or-..." autocomplete="off" />
+        <label class="field-label" for="cfg-openai-base">OpenAI-Compat Base URL</label>
+        <input id="cfg-openai-base" type="text" placeholder="https://openrouter.ai/api/v1" />
+        <label class="field-label" for="cfg-openai-model">Model Cadangan</label>
+        <input id="cfg-openai-model" type="text" placeholder="nvidia/nemotron-3.5-super-vl:free" />
+        <label class="field-label" for="cfg-max-steps">Batas Maksimal Langkah Agen Layar (10–200)</label>
+        <input id="cfg-max-steps" type="number" min="10" max="200" step="5" placeholder="100" />
+      </div>
+
+      <div class="settings-actions">
+        <button id="btn-save-cfg" class="clay-cta full" type="button">Simpan Semua Setelan</button>
+        <button id="btn-clear-chat" class="clay-danger full" type="button">Bersihkan Riwayat Chat</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

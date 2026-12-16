@@ -1,0 +1,12 @@
+[package]
+name = "geanz_jni"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "geanz_jni"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+geanz_core = { path = "../geanz_core" }
+jni = "0.21"

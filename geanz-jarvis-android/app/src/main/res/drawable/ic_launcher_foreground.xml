@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Upper Architectural Platinum-Cyan Arc -->
+    <path android:pathData="M73.4,37.8 C69.0,31.2 61.7,27.5 53.5,27.5 C37.8,27.5 27.5,38.0 27.5,54.0 C27.5,58.2 28.2,62.0 29.5,65.4 L39.7,59.7 C38.7,57.9 38.2,56.0 38.2,54.0 C38.2,44.2 44.0,37.7 53.5,37.7 C58.6,37.7 62.6,39.7 65.2,43.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="28"
+                android:endX="72"
+                android:endY="64">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="0.52" android:color="#FFE0F2FE" />
+                <item android:offset="1.0" android:color="#FF67E8F9" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Lower Kinetic Cradle + Cantilevered Actuator Blade -->
+    <path android:pathData="M31.6,69.8 C35.8,76.6 43.4,80.5 53.5,80.5 C65.8,80.5 75.2,74.2 78.6,62.4 L79.4,51.4 L54.8,51.4 L50.8,60.6 L68.3,60.6 C66.0,67.2 60.4,70.3 53.5,70.3 C47.4,70.3 43.0,67.8 40.8,64.1 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="35"
+                android:startY="54"
+                android:endX="79"
+                android:endY="80">
+                <item android:offset="0.0" android:color="#FF38BDF8" />
+                <item android:offset="0.55" android:color="#FF2563EB" />
+                <item android:offset="1.0" android:color="#FF4338CA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

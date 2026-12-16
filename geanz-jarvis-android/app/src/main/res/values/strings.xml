@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GEANZ Assistant</string>
+    <string name="accessibility_service_desc">Mengizinkan GEANZ Assistant membaca elemen layar, mengetuk tombol, mengetik pesan otomatis, melakukan scroll/navigasi, dan menangkap layar secara langsung atas perintah suara atau teks Anda.</string>
+</resources>

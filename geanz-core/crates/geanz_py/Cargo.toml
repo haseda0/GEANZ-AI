@@ -1,0 +1,12 @@
+[package]
+name = "geanz_py"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "geanz_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+geanz_core = { path = "../geanz_core" }
+pyo3 = { version = "0.28", features = ["extension-module"] }

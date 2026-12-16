@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEANZ Studio — Asisten AI &amp; Kendali Desktop</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=7" />
+</head>
+<body>
+  <div class="ambient-aurora" aria-hidden="true">
+    <div class="aurora-orb orb-a"></div>
+    <div class="aurora-orb orb-b"></div>
+  </div>
+  <div id="ambient-edge" class="ambient-edge" aria-hidden="true"></div>
+  <div id="eye-shield" class="eye-shield" aria-hidden="true"></div>
+
+  <div class="shell">
+    <!-- Left Command Rail: Neural Core, Telemetry & Vision -->
+    <aside class="rail">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="24 24 60 60" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="pcTop" x1="15%" y1="15%" x2="85%" y2="80%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="55%" stop-color="#E0F2FE"/>
+                <stop offset="100%" stop-color="#67E8F9"/>
+              </linearGradient>
+              <linearGradient id="pcBot" x1="20%" y1="30%" x2="88%" y2="90%">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="55%" stop-color="#2563EB"/>
+                <stop offset="100%" stop-color="#4338CA"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#pcTop)" d="M73.4,37.8 C69.0,31.2 61.7,27.5 53.5,27.5 C37.8,27.5 27.5,38.0 27.5,54.0 C27.5,58.2 28.2,62.0 29.5,65.4 L39.7,59.7 C38.7,57.9 38.2,56.0 38.2,54.0 C38.2,44.2 44.0,37.7 53.5,37.7 C58.6,37.7 62.6,39.7 65.2,43.2 Z"/>
+            <path fill="url(#pcBot)" d="M31.6,69.8 C35.8,76.6 43.4,80.5 53.5,80.5 C65.8,80.5 75.2,74.2 78.6,62.4 L79.4,51.4 L54.8,51.4 L50.8,60.6 L68.3,60.6 C66.0,67.2 60.4,70.3 53.5,70.3 C47.4,70.3 43.0,67.8 40.8,64.1 Z"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1 class="brand-title">GEANZ Studio</h1>
+          <div id="engine-subtitle" class="brand-sub">Menghubungkan sistem...</div>
+        </div>
+        <span id="sse-dot" class="live-dot" role="status" aria-label="Status koneksi real-time" title="Status koneksi real-time"></span>
+      </div>
+
+      <!-- Interactive 60fps Holographic Core -->
+      <section class="reactor-stage" id="reactor-card" role="button" tabindex="0" aria-label="Kendali suara GEANZ" title="Klik core untuk mulai atau hentikan suara">
+        <canvas id="reactor-canvas" width="320" height="240"></canvas>
+        <div class="reactor-overlay">
+          <div id="phase-badge" class="phase-badge" data-phase="idle">Siap</div>
+          <div id="reactor-caption" class="reactor-caption">Klik core atau tekan Ctrl+Alt+Space</div>
+        </div>
+      </section>
+
+      <!-- Segmented Mode Switch -->
+      <div class="mode-switch" role="group" aria-label="Mode Eksekusi">
+        <button class="mode-btn active" data-mode="auto" title="Deteksi otomatis perintah cepat Jarvis atau agen visual UFO³">Auto</button>
+        <button class="mode-btn" data-mode="godmode" title="Orkestrasi paralel, SKILL.md progresif, verifikasi &amp; kritik lintas-model">Godmode</button>
+        <button class="mode-btn" data-mode="ufo" title="Utamakan agen visual UFO³ untuk kendali layar Windows">UFO³</button>
+        <button class="mode-btn" data-mode="jarvis" title="Eksekusi instan Jarvis lokal &amp; PowerShell">Cepat</button>
+      </div>
+
+      <!-- Live Telemetry Strip with Micro Meters -->
+      <div class="tele-strip" aria-label="Telemetri Laptop">
+        <div class="tele-cell">
+          <span class="tele-k">CPU</span>
+          <span id="stat-cpu" class="tele-v">--%</span>
+          <span class="tele-bar"><i id="bar-cpu"></i></span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">RAM</span>
+          <span id="stat-ram" class="tele-v">--%</span>
+          <span class="tele-bar"><i id="bar-ram"></i></span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Daya</span>
+          <span id="stat-bat" class="tele-v">--</span>
+          <span class="tele-bar"><i id="bar-bat"></i></span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Net</span>
+          <span id="stat-net" class="tele-v">--</span>
+          <span class="tele-bar"><i id="bar-net" style="width:100%"></i></span>
+        </div>
+      </div>
+
+      <!-- Live Screen & UFO Vision Viewport -->
+      <section class="vision-box">
+        <div class="vision-head">
+          <span id="vision-label" class="vision-title">Layar Desktop</span>
+          <div class="vision-actions">
+            <button id="btn-shot" class="ghost-xs" type="button">Tangkap</button>
+            <button id="btn-analyze-screen" class="ghost-xs" type="button">Analisa</button>
+          </div>
+        </div>
+        <div class="vision-frame" id="vision-frame" role="button" tabindex="0" aria-label="Perbesar pratinjau layar desktop" title="Klik gambar untuk memperbesar pratinjau layar">
+          <img id="screen-preview" alt="Pratinjau Layar Laptop" />
+          <div id="vision-empty" class="vision-empty">Klik Tangkap untuk melihat layar aktif</div>
+        </div>
+        <div id="active-win-bar" class="active-win-bar">Jendela aktif: —</div>
+      </section>
+
+      <!-- Audio & Hardware Controls -->
+      <section class="audio-controls">
+        <label class="ctrl-row" for="mic-select">
+          <span>Mikrofon Aktif</span>
+          <select id="mic-select"></select>
+        </label>
+        <div class="toggle-pair">
+          <label class="pill-check">
+            <input type="checkbox" id="chk-wake" />
+            <span>Wake "Geanz"</span>
+          </label>
+          <label class="pill-check">
+            <input type="checkbox" id="chk-sfx" checked />
+            <span>Efek Suara</span>
+          </label>
+          <label class="pill-check">
+            <input type="checkbox" id="chk-voice" checked />
+            <span>Suara Balasan</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Stage: Studio Header, Hero, Conversation & Dock -->
+    <main class="stage">
+      <header class="stage-bar">
+        <div class="stage-status">
+          <span id="ufo-pill" class="chip-pill">UFO³: Memeriksa...</span>
+          <span id="wa-pill" class="chip-pill">WA: Offline</span>
+          <span id="skill-pill" class="chip-pill skill-pill">Auto-Skill: Siap</span>
+        </div>
+        <div class="stage-tools">
+          <button id="btn-stop-ufo" class="danger-btn hidden" type="button">Hentikan UFO³</button>
+          <button id="btn-clear-chat" class="ghost-btn" type="button" title="Bersihkan feed percakapan">Bersihkan</button>
+          <button id="btn-theme-studio" class="icon-pill-btn" type="button" aria-label="Studio Tema &amp; Warna Kustom" title="Studio Tema &amp; Warna Kustom">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/>
+            </svg>
+          </button>
+          <button id="btn-theme-toggle" class="icon-pill-btn" type="button" aria-label="Ganti tema terang atau gelap" title="Ganti Tema Terang / Gelap">
+            <svg id="ico-sun" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button id="btn-open-drawer" class="tool-btn" type="button">Memori, Skill &amp; Setelan</button>
+        </div>
+      </header>
+
+      <!-- Luxury Theme & Color Customizer Popover -->
+      <section id="theme-popover" class="theme-popover hidden" role="dialog" aria-label="Studio Tema &amp; Warna">
+        <div class="theme-pop-head">
+          <strong>Studio Tema &amp; Nyaman Mata</strong>
+          <span id="pc-theme-badge" class="chip-pill ok">Obsidian</span>
+        </div>
+        <div id="pc-theme-presets" class="pc-preset-grid">
+          <button type="button" class="pc-preset-btn active" data-theme-id="obsidian">
+            <span class="pc-dots"><i style="background:#0A0F1A"></i><i style="background:#38BDF8"></i></span>
+            <span>Obsidian Pro</span>
+          </button>
+          <button type="button" class="pc-preset-btn" data-theme-id="sapphire">
+            <span class="pc-dots"><i style="background:#0E1015"></i><i style="background:#D4A853"></i></span>
+            <span>Titanium Gold</span>
+          </button>
+          <button type="button" class="pc-preset-btn" data-theme-id="emerald">
+            <span class="pc-dots"><i style="background:#081412"></i><i style="background:#2DD4BF"></i></span>
+            <span>Emerald Noir</span>
+          </button>
+          <button type="button" class="pc-preset-btn" data-theme-id="champagne">
+            <span class="pc-dots"><i style="background:#F5F1E9"></i><i style="background:#2563EB"></i></span>
+            <span>Silk Ivory</span>
+          </button>
+          <button type="button" class="pc-preset-btn" data-theme-id="classic">
+            <span class="pc-dots"><i style="background:#EEF3FF"></i><i style="background:#FF6E93"></i></span>
+            <span>Mode 1 Klasik</span>
+          </button>
+        </div>
+
+        <div class="pc-pop-sub">Warna Aksen Kustom</div>
+        <div id="pc-swatch-row" class="pc-swatch-row">
+          <button type="button" class="pc-swatch" data-a1="#38BDF8" data-a2="#818CF8" title="Cyan Sapphire" style="background:linear-gradient(135deg,#38BDF8,#818CF8)"></button>
+          <button type="button" class="pc-swatch" data-a1="#E2B354" data-a2="#B4693E" title="Champagne Gold" style="background:linear-gradient(135deg,#E2B354,#B4693E)"></button>
+          <button type="button" class="pc-swatch" data-a1="#2DD4BF" data-a2="#10B981" title="Jade Emerald" style="background:linear-gradient(135deg,#2DD4BF,#10B981)"></button>
+          <button type="button" class="pc-swatch" data-a1="#F472B6" data-a2="#C084FC" title="Rose Quartz" style="background:linear-gradient(135deg,#F472B6,#C084FC)"></button>
+          <button type="button" class="pc-swatch" data-a1="#A78BFA" data-a2="#60A5FA" title="Royal Iris" style="background:linear-gradient(135deg,#A78BFA,#60A5FA)"></button>
+          <button type="button" class="pc-swatch" data-a1="#FB7185" data-a2="#F59E0B" title="Sunset Amber" style="background:linear-gradient(135deg,#FB7185,#F59E0B)"></button>
+        </div>
+
+        <div class="pc-color-row">
+          <label class="pc-color-well"><span>Utama</span><input id="pc-accent-1" type="color" value="#38BDF8" aria-label="Aksen Utama" /></label>
+          <label class="pc-color-well"><span>Kedua</span><input id="pc-accent-2" type="color" value="#818CF8" aria-label="Cahaya Kedua" /></label>
+          <button id="pc-reset-theme" type="button" class="ghost-xs">Reset</button>
+        </div>
+
+        <div class="pc-warmth-box">
+          <div class="pc-warmth-head">
+            <span>Warm Eye Shield</span>
+            <strong id="pc-warmth-val">0%</strong>
+          </div>
+          <input id="pc-warmth" type="range" min="0" max="60" step="2" value="0" aria-label="Filter hangat kenyamanan mata" />
+        </div>
+      </section>
+
+      <!-- Live UFO Step Trace -->
+      <section id="ufo-tracker" class="ufo-tracker hidden">
+        <div class="ufo-track-head">
+          <div class="ufo-pulse"></div>
+          <strong id="ufo-track-title">UFO³ Sedang Mengendalikan Layar</strong>
+          <span id="ufo-track-time" class="mono">0.0s</span>
+        </div>
+        <div id="ufo-track-step" class="ufo-track-step">Menyiapkan agen visual...</div>
+        <div id="ufo-steps-list" class="ufo-steps-list"></div>
+      </section>
+
+      <!-- Studio Welcome Hero (auto hides after first command) -->
+      <section id="welcome-hero" class="welcome-hero">
+        <div class="hero-copy">
+          <h2 id="hero-greeting" class="hero-headline">Siap kerja bareng hari ini, Haseda?</h2>
+          <p class="hero-desc">Ngobrol santai tetap ringan tanpa bertele-tele; saat butuh debug kode, strategi, riset web, atau kendali layar, Auto-Skill langsung aktif otomatis.</p>
+        </div>
+        <div class="skill-grid">
+          <button type="button" class="skill-card" data-cmd="halo bro, gimana kondisi laptop hari ini?">
+            <span class="skill-ico ico-cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="skill-card-text">
+              <strong>Obrolan Santai</strong>
+              <small>Cek kabar &amp; pantau laptop</small>
+            </span>
+          </button>
+          <button type="button" class="skill-card" data-cmd="kasih strategi prioritas kerja paling berdampak buat hari ini">
+            <span class="skill-ico ico-emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <span class="skill-card-text">
+              <strong>Otak Strategi</strong>
+              <small>First-principles &amp; rekomendasi</small>
+            </span>
+          </button>
+          <button type="button" class="skill-card" data-cmd="bantu analisa bug script Unity C# dan tips optimasi performa">
+            <span class="skill-ico ico-indigo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+            <span class="skill-card-text">
+              <strong>Debug &amp; Kode</strong>
+              <small>Akar masalah, Python &amp; Unity</small>
+            </span>
+          </button>
+          <button type="button" class="skill-card" data-cmd="kasih 3 ide fitur unik untuk game atau aplikasi biar makin menarik">
+            <span class="skill-ico ico-rose" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+            </span>
+            <span class="skill-card-text">
+              <strong>Brainstorm Ide</strong>
+              <small>Tradeoff konsep &amp; inovasi</small>
+            </span>
+          </button>
+          <button type="button" class="skill-card" data-cmd="rangkum berita teknologi AI terbaru hari ini">
+            <span class="skill-ico ico-sky" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
+            <span class="skill-card-text">
+              <strong>Riset Web Live</strong>
+              <small>Ringkasan berita &amp; fakta baru</small>
+            </span>
+          </button>
+          <button type="button" class="skill-card" data-cmd="ufo: buka Notepad dan tuliskan checklist target hari ini">
+            <span class="skill-ico ico-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </span>
+            <span class="skill-card-text">
+              <strong>UFO³ Visual</strong>
+              <small>Kendali layar Windows otomatis</small>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Chat & Action Feed -->
+      <section id="chat-feed" class="chat-feed" aria-live="polite"></section>
+
+      <!-- Live Thinking Bar -->
+      <div id="thinking-bar" class="thinking-bar hidden" aria-live="polite">
+        <span class="thinking-dots"><i></i><i></i><i></i></span>
+        <span id="thinking-label">GEANZ sedang berpikir...</span>
+      </div>
+
+      <!-- Bottom Voice & Prompt Dock -->
+      <footer class="dock">
+        <div id="interim-bar" class="interim-bar hidden">
+          <span class="interim-dot"></span>
+          <span id="interim-text">Mendengarkan...</span>
+        </div>
+
+        <div class="quick-chips">
+          <button class="q-chip" data-cmd="status" type="button">Status Laptop</button>
+          <button class="q-chip" data-cmd="jelaskan layar ini" type="button">Analisa Layar</button>
+          <button class="q-chip" data-cmd="putar lagu lofi chill" type="button">Putar Musik</button>
+          <button class="q-chip" data-cmd="bersihkan ram" type="button">Bersihkan RAM</button>
+          <button class="q-chip" data-cmd="rapikan downloads" type="button">Rapikan Downloads</button>
+        </div>
+
+        <form id="cmd-form" class="cmd-form">
+          <button type="button" id="btn-mic" class="mic-btn" title="Klik untuk bicara (atau tahan Ctrl+Alt+Space di desktop)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+            </svg>
+            <span id="mic-label">Bicara</span>
+          </button>
+
+          <input
+            id="cmd-input"
+            type="text"
+            aria-label="Kolom perintah atau obrolan GEANZ"
+            autocomplete="off"
+            placeholder="Ketik perintah, tanya kode, atau ngobrol santai... (tekan /)"
+          />
+
+          <label class="upload-btn" tabindex="0" role="button" title="Kirim gambar untuk dianalisa AI">
+            <input id="vision-file" type="file" accept="image/*" hidden />
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Foto</span>
+          </label>
+          <button type="submit" class="send-btn">Kirim</button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Vision Screenshot Lightbox -->
+  <div id="vision-lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Pratinjau Layar Penuh">
+    <div class="lightbox-card">
+      <div class="lightbox-head">
+        <span>Pratinjau Layar Desktop</span>
+        <button id="btn-close-lightbox" class="ghost-xs" type="button">Tutup (Esc)</button>
+      </div>
+      <img id="lightbox-img" alt="Pratinjau Layar Penuh" />
+    </div>
+  </div>
+
+  <!-- Slide-Over Management Drawer (Memories, Macros, Docs, WhatsApp, Config) -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawer-panel" class="drawer-panel hidden" role="dialog" aria-modal="true" aria-label="Panel Kontrol Lanjutan">
+    <div class="drawer-head">
+      <h2>Panel Kontrol GEANZ</h2>
+      <button id="btn-close-drawer" class="ghost-xs" type="button">Tutup</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="dtab active" data-tab="tab-mem" type="button">Memori &amp; Makro</button>
+      <button class="dtab" data-tab="tab-learn" type="button">Skill &amp; Belajar</button>
+      <button class="dtab" data-tab="tab-docs" type="button">Dokumen &amp; WA</button>
+      <button class="dtab" data-tab="tab-cfg" type="button">API Keys &amp; Sistem</button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="tab-mem" class="tab-pane active">
+        <h3>Memori Jangka Panjang</h3>
+        <form id="mem-form" class="inline-form">
+          <input id="mem-text" type="text" aria-label="Isi catatan memori baru" placeholder="Contoh: Rapat proyek besok jam 09:00" required />
+          <button type="submit" class="send-btn">Simpan</button>
+        </form>
+        <div id="mem-list" class="item-list"></div>
+
+        <h3>Makro Perintah Cepat</h3>
+        <form id="macro-form" class="stack-form">
+          <input id="macro-name" type="text" aria-label="Nama makro" placeholder="Nama makro (contoh: Mode Kerja)" required />
+          <input id="macro-trig" type="text" aria-label="Frasa pemicu makro" placeholder="Frasa pemicu (contoh: mode kerja)" required />
+          <input id="macro-steps" type="text" aria-label="Langkah makro dipisah titik koma" placeholder="Langkah pisah ; (contoh: buka vscode; buka chrome)" required />
+          <button type="submit" class="send-btn">Tambah Makro</button>
+        </form>
+        <div id="macro-list" class="item-list"></div>
+      </div>
+
+      <div id="tab-learn" class="tab-pane">
+        <h3>Super-Engines &amp; Auto-Skills</h3>
+        <div id="learn-engines-list" class="item-list"></div>
+
+        <h3>Skill Terpelajari &amp; Kebiasaan Otomatis</h3>
+        <div id="learn-skills-list" class="item-list"></div>
+
+        <h3>Profil Adaptif User</h3>
+        <div id="learn-profile-list" class="item-list"></div>
+
+        <h3>Pelajaran Reflexion</h3>
+        <div id="learn-lessons-list" class="item-list"></div>
+      </div>
+
+      <div id="tab-docs" class="tab-pane">
+        <h3>Tanya Dokumen Lokal</h3>
+        <form id="doc-form" class="inline-form">
+          <input id="doc-q" type="text" aria-label="Pertanyaan pencarian dokumen lokal" placeholder="Cari isi PDF/TXT di Documents/Downloads..." required />
+          <button type="submit" class="send-btn">Tanya</button>
+        </form>
+        <div id="doc-ans" class="doc-ans hidden"></div>
+
+        <h3>WhatsApp Bridge</h3>
+        <div class="wa-box">
+          <div id="wa-state-text" class="wa-state">Status WA: —</div>
+          <div class="wa-btns">
+            <button id="btn-wa-connect" class="tool-btn" type="button">Hubungkan WA</button>
+            <button id="btn-wa-test" class="tool-btn" type="button">Kirim Tes</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-cfg" class="tab-pane">
+        <h3>Konfigurasi AI &amp; UFO³</h3>
+        <form id="cfg-form" class="stack-form">
+          <label><span>Gemini API Key Utama</span><input id="cfg-gemini" type="password" autocomplete="off" /></label>
+          <div id="cfg-backup-info" class="field-hint">Key cadangan rotasi otomatis aktif di server.</div>
+          <label><span>Gemini Backup Keys (1 key per baris, opsional)</span><textarea id="cfg-gemini-backups" rows="2" autocomplete="off" placeholder="Tambahkan atau pertahankan backup key (terenkripsi mask jika tidak diubah)"></textarea></label>
+          <label><span>OpenAI-Compat / OpenRouter Key</span><input id="cfg-openai-key" type="password" autocomplete="off" /></label>
+          <label><span>OpenAI-Compat Base URL</span><input id="cfg-openai-url" type="text" /></label>
+          <label><span>OpenAI-Compat Model</span><input id="cfg-openai-model" type="text" /></label>
+          <label><span>Folder UFO³</span><input id="cfg-ufo" type="text" /></label>
+          <label><span>Nomor WhatsApp Admin</span><input id="cfg-phone" type="text" /></label>
+          <label><span>Suara TTS</span>
+            <select id="cfg-voice">
+              <option value="id-ID-GadisNeural">Edge Gadis (Indonesia · Online + Fallback Piper)</option>
+              <option value="id-ID-ArdiNeural">Edge Ardi (Indonesia Pria · Online + Fallback Piper)</option>
+              <option value="piper:id_ID-news_tts-medium">Piper Neural ID (Bahasa Indonesia · 100% Offline)</option>
+              <option value="kokoro:af_heart">Kokoro-82M Heart (Studio Neural · 100% Offline EN)</option>
+              <option value="kokoro:af_bella">Kokoro-82M Bella (Warm Female · 100% Offline EN)</option>
+              <option value="kokoro:am_adam">Kokoro-82M Adam (Deep Male · 100% Offline EN)</option>
+              <option value="en-US-AriaNeural">Edge Aria (Inggris Online)</option>
+            </select>
+          </label>
+          <div class="cfg-checks">
+            <label><input id="cfg-sentinel" type="checkbox" /> Sentinel Monitor</label>
+            <label><input id="cfg-away" type="checkbox" /> Away Guard</label>
+            <label><input id="cfg-wa-listener" type="checkbox" /> Listener WA Aktif</label>
+            <label><input id="cfg-wa-voice" type="checkbox" /> Balasan Suara WA</label>
+            <label><input id="cfg-require-pin" type="checkbox" /> Wajib PIN Aksi Sensitif</label>
+          </div>
+          <label><span>PIN Keamanan Baru (opsional)</span><input id="cfg-pin" type="password" autocomplete="off" placeholder="Kosongkan jika tidak mengubah PIN" /></label>
+          <label><span>PIN Saat Ini (wajib bila mode wajib PIN aktif)</span><input id="cfg-pin-verify" type="password" autocomplete="off" placeholder="Masukkan PIN saat ini jika mengubah key/PIN" /></label>
+          <div class="cfg-actions">
+            <button type="submit" class="send-btn">Simpan &amp; Sinkronkan UFO³</button>
+            <button type="button" id="btn-sync-ufo" class="tool-btn">Sinkron Ulang UFO³</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <audio id="tts-audio" preload="none"></audio>
+  <script src="/static/app.js?v=7"></script>
+</body>
+</html>

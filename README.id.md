@@ -1,0 +1,106 @@
+<div align="center">
+
+<img src="assets/geanz-hero-banner.png" alt="GEANZ Ecosystem Hero Banner — Dirancang & Dikembangkan oleh Haseda (@haseda0)" width="100%" />
+
+<br />
+
+[![Creator](https://img.shields.io/badge/Karya%20Estetik-Haseda%20(@haseda0)-E5B96F?style=for-the-badge&logo=github&logoColor=090B10)](https://github.com/haseda0)
+[![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=for-the-badge&logo=rust&logoColor=white)](geanz-core/)
+[![Android](https://img.shields.io/badge/Android-Shizuku%20%2B%20Accessibility-22C55E?style=for-the-badge&logo=android&logoColor=white)](geanz-jarvis-android/)
+[![Desktop Bridge](https://img.shields.io/badge/Desktop-FastAPI%20%2B%20PySide6%20HUD-38BDF8?style=for-the-badge&logo=python&logoColor=white)](geanz-jarvis/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
+
+<p>
+  <strong>Agen AI Android otonom berlatensi rendah &amp; Neural Bridge Desktop terenkripsi — ditenagai inti Rust bersama (JNI + PyO3) untuk visi cepat, memori persisten, dan keamanan berlapis.</strong>
+</p>
+
+<p>
+  <a href="README.md">🇺🇸 English Version</a> ·
+  <a href="#arsitektur">Arsitektur</a> ·
+  <a href="#keunggulan-utama">Keunggulan</a> ·
+  <a href="#cara-menjalankan">Cara Menjalankan</a> ·
+  <a href="#keamanan">Keamanan</a>
+</p>
+
+</div>
+
+---
+
+## Keunggulan Utama
+
+Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB dan mengunggah screenshot besar setiap langkah, **GEANZ** berjalan **langsung di HP (`on-device`)** dan dapat terhubung ke Desktop melalui **HTTPS + SHA-256 SPKI Pinning**:
+
+- **Otonomi Langsung di HP (Tanpa Kabel PC)**: Kontrol UI via **AccessibilityService** + **Shizuku UserService** dengan validasi `Binder.getCallingUid()`.
+- **UI-Tree-First & Turbo Vision Game**: Membaca elemen UI secara terstruktur lebih dulu (node `password="true"` disaring otomatis), melewati pengambilan screenshot berat saat koordinat UI sudah lengkap, serta mendukung mode opsional **GPU `MediaProjection` 288–640px** agar ramah RAM saat bermain game.
+- **Inti Rust Bersama (`geanz_core` → JNI & PyO3)**:
+  - **Vision**: `dHash` 64-bit pendeteksi perubahan frame, *downsampling* ARGB nol-JPEG, radar visual MOBA (`Lobby` / `MatchFound` / `InMatch`) & FPS, serta kurva swipe Bezier dua jari.
+  - **Memory**: Ekstraksi fakta profil user **0ms tanpa menunggu LLM**, perankingan pelajaran error **BM25**, penurunan skor otomatis Reflexion (*confidence decay*), dan generalisasi makro.
+  - **Security**: Blokir SSRF host privat/loopback/metadata/IPv6-mapped, *rate limiter* PIN LAN, redaksi OTP & API key otomatis, serta *allowlist* perintah shell/PowerShell.
+- **Balas Chat Kilat di Latar Belakang**: Membalas notifikasi WhatsApp aktif langsung via `RemoteInput` Android (`<150ms` tanpa membuka UI aplikasi) dan mencari nomor kontak via `ContactsContract` saat membuka chat baru.
+- **Memori Persisten & Multi-Turn Sejati**: SQLite `user_profile` + pencarian teks penuh **FTS5** + riwayat `contents[]`/`messages[]` + sinkronisasi profil Android ↔ Desktop `/api/profile`.
+
+---
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+    U["Suara / Teks / HUD"] --> R["Router Cepat 4-Tier"]
+    R -->|"Tier 0: Jam / Deep Clean"| D["Aksi Perangkat Langsung"]
+    R -->|"Tier 1: RemoteInput / App"| N["Balas Notif Background & Intent"]
+    R -->|"Tier 2: Rich UI Tree"| A["Loop Accessibility & Shizuku"]
+    R -->|"Tier 3: Game / Kanvas"| V["MediaProjection + Rust JNI Vision"]
+    A & V --> M["SQLite FTS5 + Profil User + Multi-Turn LLM"]
+    D & N & A --> S["geanz_core (Keamanan & Memori Rust)"]
+    M <-->|"HTTPS + SPKI Pinning (/api/profile, /api/command)"| PC["Desktop FastAPI + PyO3 + HUD PySide6"]
+```
+
+---
+
+## Cara Menjalankan
+
+### 1. Rust Core (`geanz-core/`)
+
+```bash
+cargo test --manifest-path geanz-core/Cargo.toml --workspace
+cargo clippy --manifest-path geanz-core/Cargo.toml --workspace -- -D warnings
+```
+
+### 2. Aplikasi Android (`geanz-jarvis-android/`)
+
+```bash
+copy geanz-jarvis-android\secrets.properties.example geanz-jarvis-android\secrets.properties
+.\geanz-jarvis-android\gradlew.bat --project-dir geanz-jarvis-android testDebugUnitTest assembleDebug lintDebug
+```
+
+Aktifkan **Aksesibilitas**, **Akses Notifikasi**, dan opsional **Shizuku** serta **Turbo Vision Game** pada tab **Setelan → Kontrol Penuh** di aplikasi.
+
+### 3. Desktop Neural Bridge (`geanz-jarvis/`)
+
+```bash
+cd geanz-jarvis
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt -r requirements-hud.txt
+mkdir data
+copy config.example.json data\config.json
+python run.py --lan
+```
+
+---
+
+## Keamanan
+
+Detail kebijakan keamanan, SSRF protection, validasi pengirim WhatsApp Web, serta panduan pelaporan celah tersedia di [`SECURITY.md`](SECURITY.md). File rahasia (`data/`, `secrets.properties`, `local.properties`, `.venv/`, `target/`, `build/`) diblokir oleh [`.gitignore`](.gitignore).
+
+---
+
+<div align="center">
+
+<img src="assets/haseda-signature.svg" alt="Dirancang & Dikembangkan oleh Haseda (@haseda0)" width="680" />
+
+<br />
+
+<sub>Karya Orisinal <strong>Haseda (<a href="https://github.com/haseda0">@haseda0</a>)</strong> · Lisensi <a href="LICENSE">MIT</a></sub>
+
+</div>
