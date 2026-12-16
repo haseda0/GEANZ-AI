@@ -5,8 +5,9 @@
 <br />
 
 [![Author](https://img.shields.io/badge/Crafted%20By-Haseda%20(@haseda0)-E5B96F?style=for-the-badge&logo=github&logoColor=090B10)](https://github.com/haseda0)
+[![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=for-the-badge&label=Release%20APK&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
 [![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=for-the-badge&logo=rust&logoColor=white)](geanz-core/)
-[![Android](https://img.shields.io/badge/Android-Shizuku%20%2B%20Accessibility-22C55E?style=for-the-badge&logo=android&logoColor=white)](geanz-jarvis-android/)
 [![Desktop Bridge](https://img.shields.io/badge/Desktop-FastAPI%20%2B%20PySide6%20HUD-38BDF8?style=for-the-badge&logo=python&logoColor=white)](geanz-jarvis/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
 
