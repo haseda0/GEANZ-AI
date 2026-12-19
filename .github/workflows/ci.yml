@@ -63,3 +63,18 @@ jobs:
         run: |
           source .ci_venv/bin/activate
           python -m pytest geanz-jarvis/tests/test_security_and_sync.py geanz-jarvis/tests/test_memory_and_upgrade.py geanz-jarvis/tests/test_system_hardening.py geanz-jarvis/tests/test_geanz_mcp.py -v
+
+  windows-overdrive:
+    name: Windows Overdrive Governor (Test & Clippy)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: geanz-overdrive
+      - run: cargo test --manifest-path geanz-overdrive/Cargo.toml --locked
+      - run: cargo clippy --manifest-path geanz-overdrive/Cargo.toml --all-targets -- -D warnings
+      - run: cargo build --manifest-path geanz-overdrive/Cargo.toml --release --locked

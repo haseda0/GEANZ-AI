@@ -7,7 +7,7 @@
 [![Author](https://img.shields.io/badge/Crafted%20By-Haseda%20(@haseda0)-E5B96F?style=for-the-badge&logo=github&logoColor=090B10)](https://github.com/haseda0)
 [![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=for-the-badge&label=Release%20APK&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
-[![Tests](https://img.shields.io/badge/Tests-140%20Passing-22C55E?style=for-the-badge)](BENCHMARKS.md)
+[![Tests](https://img.shields.io/badge/Tests-171%20Passing-22C55E?style=for-the-badge)](BENCHMARKS.md)
 [![Eval](https://img.shields.io/badge/Security%20Eval-20%2F20%20(100%25)-38BDF8?style=for-the-badge)](BENCHMARKS.md)
 [![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=for-the-badge&logo=rust&logoColor=white)](geanz-core/)
 [![MCP Server](https://img.shields.io/badge/MCP-7%20Tools-6366F1?style=for-the-badge)](geanz-jarvis/geanz_mcp.py)
@@ -72,13 +72,19 @@ Most open-source phone automation agents are slow desktop Python scripts that re
 
 <img src="assets/geanz-showcase.png" alt="GEANZ v7.3.3 Android App & Desktop Neural Studio UI Showcase" width="100%" />
 
+<br /><br />
+
+### Windows Auto-Pilot Governor (`geanz-overdrive` v1.5 · 1.2 MB Rust Engine + Auto 768p / AMD FSR)
+
+<img src="assets/geanz-overdrive-hud.png" alt="GEANZ Overdrive v1.5 Native Windows Performance Governor HUD" width="90%" />
+
 </div>
 
 ---
 
 ## Benchmarks & Verification
 
-Verified across **140 automated tests (`87` Android + `31` Python/MCP + `22` Rust)** and a **20/20 (`100%`) deterministic security & logic eval suite** — zero failing or skipped checks. See full reproducible hardware results in [`BENCHMARKS.md`](BENCHMARKS.md):
+Verified across **171 automated tests (`87` Android + `31` Python/MCP + `22` Rust Core/JNI + `31` Windows Overdrive)** and a **20/20 (`100%`) deterministic security & logic eval suite** — zero failing or skipped checks. See full reproducible hardware results in [`BENCHMARKS.md`](BENCHMARKS.md):
 
 | Operation (`geanz_core --release`) | Avg Latency | Throughput |
 | :--- | :---: | :---: |
@@ -115,6 +121,7 @@ flowchart LR
 | [`geanz-core/`](geanz-core/) | **Rust** (`geanz_core`, `geanz_jni`, `geanz_py`) | Shared security policies, XML UI parser, BM25 memory, `extract_user_profile_facts`, `dHash`, MOBA/FPS radar, Bezier swipes |
 | [`geanz-jarvis-android/`](geanz-jarvis-android/) | **Java / Android SDK 35** + JNI | On-device agent service, Shizuku shell bridge, `MediaProjection` Turbo Vision, Accessibility automation, Neural TTS, Web HUD |
 | [`geanz-jarvis/`](geanz-jarvis/) | **Python / FastAPI / PySide6** + PyO3 | Desktop command server, floating HUD orb, Edge/Kokoro/Piper voice, FTS5 + semantic vector memory, WhatsApp Web self-chat bridge |
+| [`geanz-overdrive/`](geanz-overdrive/) | **Rust (`windows` Win32 + `NtDll`)** | Standalone ~1.2 MB Windows Auto-Pilot governor, Core-1 browser/bloat isolation, 6 GB Flex-Mode RAM shield, Auto 768p & AMD FSR cockpit ([dedicated repo](https://github.com/haseda0/GEANZ-Overdrive)) |
 
 ---
 

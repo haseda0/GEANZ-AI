@@ -13,6 +13,7 @@
 !geanz-core/
 !geanz-jarvis/
 !geanz-jarvis-android/
+!geanz-overdrive/
 
 # Global OS, IDE, secrets & binary guards
 .DS_Store

@@ -7,7 +7,7 @@
 [![Creator](https://img.shields.io/badge/Karya%20Estetik-Haseda%20(@haseda0)-E5B96F?style=for-the-badge&logo=github&logoColor=090B10)](https://github.com/haseda0)
 [![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=for-the-badge&label=Download%20APK&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
-[![Tests](https://img.shields.io/badge/Tests-140%20Lulus-22C55E?style=for-the-badge)](BENCHMARKS.md)
+[![Tests](https://img.shields.io/badge/Tests-171%20Lulus-22C55E?style=for-the-badge)](BENCHMARKS.md)
 [![Eval](https://img.shields.io/badge/Eval%20Keamanan-20%2F20%20(100%25)-38BDF8?style=for-the-badge)](BENCHMARKS.md)
 [![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=for-the-badge&logo=rust&logoColor=white)](geanz-core/)
 [![MCP Server](https://img.shields.io/badge/MCP-7%20Tools-6366F1?style=for-the-badge)](geanz-jarvis/geanz_mcp.py)
@@ -69,6 +69,12 @@ Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB
 ### Tampilan Dual-Cockpit (Android v7.3.3 & Desktop Neural Bridge)
 
 <img src="assets/geanz-showcase.png" alt="Showcase UI Android v7.3.3 & Desktop Neural Studio GEANZ" width="100%" />
+
+<br /><br />
+
+### Governor Windows Auto-Pilot (`geanz-overdrive` v1.5 · Mesin Rust 1.2 MB + Auto 768p &amp; AMD FSR)
+
+<img src="assets/geanz-overdrive-hud.png" alt="Kokpit GEANZ Overdrive v1.5 Auto-Pilot Engine" width="90%" />
 
 </div>
 
@@ -140,7 +146,7 @@ Gunakan [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) sebagai MCP ser
 
 ### Ringkasan Benchmark ([`BENCHMARKS.md`](BENCHMARKS.md))
 
-Terverifikasi lewat **140 tes otomatis (`87` Android + `31` Python/MCP + `22` Rust)** dan **20/20 (`100%`) eval keamanan/logika** dengan 0 kegagalan. Detail latensi per modul Rust `--release` (mulai `0.176 µs` untuk `dHash64` hingga `1.24 ms` untuk parser XML 100-node) terdokumentasi di [`BENCHMARKS.md`](BENCHMARKS.md).
+Terverifikasi lewat **171 tes otomatis (`87` Android + `31` Python/MCP + `22` Rust Core/JNI + `31` Windows Overdrive)** dan **20/20 (`100%`) eval keamanan/logika** dengan 0 kegagalan. Detail lengkap ada di [`BENCHMARKS.md`](BENCHMARKS.md) serta repositori terpisah [`geanz-overdrive`](https://github.com/haseda0/GEANZ-Overdrive).
 
 ---
 

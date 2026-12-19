@@ -15,6 +15,8 @@ Every metric below comes directly from running the reproducible Rust `--release`
 | **Android JVM Unit Tests** | `./gradlew --project-dir geanz-jarvis-android testDebugUnitTest --rerun-tasks` | **87 passed, 0 failed, 0 skipped** (13 test suites) |
 | **Android Lint** | `./gradlew --project-dir geanz-jarvis-android lintDebug` | **0 lint errors** |
 | **Desktop Python + MCP Tests** | `JARVIS_TESTING=1 pytest geanz-jarvis/tests/test_*.py -v` | **31 passed, 0 failed** |
+| **Windows Overdrive Tests** | `cargo test --manifest-path geanz-overdrive/Cargo.toml --locked` | **31 passed, 0 failed** (`0.05s`) |
+| **Windows Overdrive Clippy** | `cargo clippy --manifest-path geanz-overdrive/Cargo.toml --all-targets -- -D warnings` | **0 warnings, 0 errors** (`1.44s`) |
 
 ---
 
