@@ -13,6 +13,8 @@
 [![MCP Server](https://img.shields.io/badge/MCP-7%20Tools-6366F1?style=for-the-badge)](geanz-jarvis/geanz_mcp.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/haseda0/geanz-ai)](https://m8ven.ai/mcp/haseda0/geanz-ai?s=readme)
+
 <p>
   <strong>An autonomous, low-latency, on-device Android AI agent &amp; encrypted Desktop Neural Bridge — powered by a shared Rust core for computer vision, persistent memory, and zero-trust security.</strong>
 </p>

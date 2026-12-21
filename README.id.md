@@ -13,6 +13,8 @@
 [![MCP Server](https://img.shields.io/badge/MCP-7%20Tools-6366F1?style=for-the-badge)](geanz-jarvis/geanz_mcp.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/haseda0/geanz-ai)](https://m8ven.ai/mcp/haseda0/geanz-ai?s=readme)
+
 <p>
   <strong>Agen AI Android otonom berlatensi rendah &amp; Neural Bridge Desktop terenkripsi — ditenagai inti Rust bersama (JNI + PyO3) untuk visi cepat, memori persisten, dan keamanan berlapis.</strong>
 </p>
