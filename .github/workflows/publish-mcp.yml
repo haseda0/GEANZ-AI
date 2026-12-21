@@ -29,4 +29,4 @@ jobs:
       - name: Authenticate via GitHub OIDC & Publish
         run: |
           ./mcp-publisher login github-oidc
-          ./mcp-publisher publish server.json
+          ./mcp-publisher publish --skip-existing server.json
