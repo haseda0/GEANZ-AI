@@ -14,6 +14,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/haseda0/geanz-ai)](https://m8ven.ai/mcp/haseda0/geanz-ai?s=readme)
+[![GEANZ-AI MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/haseda0/GEANZ-AI/badges/score.svg)](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
 
 <p>
   <strong>Agen AI Android otonom berlatensi rendah &amp; Neural Bridge Desktop terenkripsi — ditenagai inti Rust bersama (JNI + PyO3) untuk visi cepat, memori persisten, dan keamanan berlapis.</strong>
@@ -151,7 +152,11 @@ Atau pasang lokal lewat `pip install .` (`geanz-mcp` CLI) maupun [`geanz-jarvis/
 }
 ```
 
-Opsi keamanan tambahan: `GEANZ_MCP_READ_ONLY=1` (kunci mode baca-saja), `GEANZ_MCP_AUTH_TOKEN=...` (wajib pada `--transport streamable-http`), serta `GEANZ_BRIDGE_TLS_PIN=sha256:...` (pinning Leaf/SPKI SHA-256 wajib untuk bridge `https://` LAN).
+Opsi keamanan tambahan: `GEANZ_MCP_READ_ONLY=1` (kunci mode baca-saja), `GEANZ_MCP_AUTH_TOKEN=...` (wajib pada `--transport streamable-http`), `GEANZ_BRIDGE_URL=...` (opsional, default `http://127.0.0.1:8787`), serta `GEANZ_BRIDGE_TLS_PIN=sha256:...` (pinning Leaf/SPKI SHA-256 wajib untuk bridge `https://` LAN).
+
+#### Tinjau di Direktori MCP Glama
+
+Anda dapat menelusuri seluruh tool GEANZ-AI, memeriksa skor kualitas serta pemeliharaan, dan menguji server langsung secara daring lewat [Glama MCP Inspector](https://glama.ai/mcp/inspector) pada listing resmi [GEANZ-AI di Glama](https://glama.ai/mcp/servers/haseda0/GEANZ-AI).
 
 ### Ringkasan Benchmark ([`BENCHMARKS.md`](BENCHMARKS.md))
 

@@ -14,6 +14,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/haseda0/geanz-ai)](https://m8ven.ai/mcp/haseda0/geanz-ai?s=readme)
+[![GEANZ-AI MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/haseda0/GEANZ-AI/badges/score.svg)](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
 
 <p>
   <strong>An autonomous, low-latency, on-device Android AI agent &amp; encrypted Desktop Neural Bridge — powered by a shared Rust core for computer vision, persistent memory, and zero-trust security.</strong>
@@ -188,9 +189,15 @@ Or install locally via `pip install .` (`geanz-mcp` CLI) / [`geanz-jarvis/geanz_
 }
 ```
 
-Optional security flags: `GEANZ_MCP_READ_ONLY=1` (read-only lock), `GEANZ_MCP_AUTH_TOKEN=...` (required in `--transport streamable-http`), and `GEANZ_BRIDGE_TLS_PIN=sha256:...` (mandatory fail-closed Leaf/SPKI pin for LAN `https://` bridges).
+Optional security flags: `GEANZ_MCP_READ_ONLY=1` (read-only lock), `GEANZ_MCP_AUTH_TOKEN=...` (required in `--transport streamable-http`), `GEANZ_BRIDGE_URL=...` (optional, defaults to `http://127.0.0.1:8787`), and `GEANZ_BRIDGE_TLS_PIN=sha256:...` (mandatory fail-closed Leaf/SPKI pin for LAN `https://` bridges).
 
 Available tools: `geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, and `geanz_parse_ui_tree`.
+
+#### Inspect on Glama MCP Directory
+
+You can browse GEANZ-AI's tools, inspect its quality and maintenance score, and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) via the official listing:
+
+[![GEANZ-AI MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/haseda0/GEANZ-AI/badges/card.svg)](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
 
 ---
 
