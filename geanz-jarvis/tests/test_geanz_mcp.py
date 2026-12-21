@@ -533,3 +533,22 @@ def test_mcp_readonly_site_packages_fallback_and_client_session(tmp_path, monkey
                 assert "TokSecret123456" not in call_res.content[0].text
 
     asyncio.run(_roundtrip())
+
+
+def test_server_config_resolves_writable_data_dir(tmp_path, monkeypatch):
+    from server import config as srv_config
+
+    monkeypatch.delenv("GEANZ_MCP_DATA_DIR", raising=False)
+    monkeypatch.setattr(srv_config.os, "access", lambda *_a: False)
+    ro_dir = srv_config.resolve_data_dir(base_dir=tmp_path)
+    assert str(tmp_path) not in str(ro_dir)
+    assert ro_dir.name == "geanz_mcp_data"
+
+    monkeypatch.setattr(srv_config.os, "access", lambda *_a: True)
+    rw_dir = srv_config.resolve_data_dir(base_dir=tmp_path)
+    assert rw_dir == tmp_path / "data"
+
+    custom = tmp_path / "override_mcp"
+    monkeypatch.setenv("GEANZ_MCP_DATA_DIR", str(custom))
+    assert srv_config.resolve_data_dir(base_dir=tmp_path) == custom
+

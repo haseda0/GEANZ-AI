@@ -11,7 +11,10 @@
 !PRIVACY.md
 !pyproject.toml
 !server.json
+!glama.json
 !smithery.yaml
+!Dockerfile
+!.dockerignore
 !.github/
 !assets/
 !geanz-core/

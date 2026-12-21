@@ -13,7 +13,22 @@ from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE_DIR = BASE_DIR.parent
-DATA_DIR = BASE_DIR / "data"
+
+
+def resolve_data_dir(base_dir: Path | None = None) -> Path:
+    """Returns a writable data directory, falling back to temp storage for read-only installs."""
+    custom = os.environ.get("GEANZ_MCP_DATA_DIR", "").strip()
+    if custom:
+        return Path(custom).expanduser()
+    target_base = base_dir or BASE_DIR
+    candidate = target_base / "data"
+    probe = candidate if candidate.exists() else target_base
+    if os.access(probe, os.W_OK):
+        return candidate
+    return Path(tempfile.gettempdir()) / "geanz_mcp_data"
+
+
+DATA_DIR = resolve_data_dir()
 _IS_TEST_ENV = os.environ.get("JARVIS_TESTING") == "1"
 CONFIG_PATH = DATA_DIR / ("config_test.json" if _IS_TEST_ENV else "config.json")
 HUD_TOKEN_PATH = DATA_DIR / (".local_hud_token_test" if _IS_TEST_ENV else ".local_hud_token")

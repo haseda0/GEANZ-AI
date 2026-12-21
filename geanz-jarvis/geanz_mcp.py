@@ -101,17 +101,21 @@ def _active_rust() -> Any:
 
 # Storage abstraction: prefers `server.storage`, falls back cleanly to standalone SQLite.
 try:
+    from server.config import resolve_data_dir as _srv_resolve_data_dir
     from server.storage import add_memory as _srv_add_memory
     from server.storage import list_memories as _srv_list_memories
     from server.storage import list_profile_facts as _srv_list_profile_facts
 
     _HAS_SERVER_STORAGE = True
 except ImportError:  # pragma: no cover
+    _srv_resolve_data_dir = None
     _HAS_SERVER_STORAGE = False
 
 
 def _fallback_db_path() -> Path:
     suffix = "jarvis_test.db" if os.environ.get("JARVIS_TESTING") == "1" else "jarvis.db"
+    if _srv_resolve_data_dir is not None:
+        return _srv_resolve_data_dir(ROOT_DIR) / suffix
     custom_dir = os.environ.get("GEANZ_MCP_DATA_DIR", "").strip()
     if custom_dir:
         return Path(custom_dir).expanduser() / suffix
