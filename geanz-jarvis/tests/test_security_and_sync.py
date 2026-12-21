@@ -258,6 +258,47 @@ def test_local_tls_spki_pin_survives_hotspot_ip_rotation(tmp_path):
     assert (tmp_path / ".tls_spki_fingerprint").read_text(encoding="utf-8").strip() == spki2
 
 
+def test_weak_pin_rejected_and_storage_redacts_secrets(monkeypatch):
+    from fastapi.testclient import TestClient
+    import server.main as main_mod
+    from server.config import AppConfig, is_weak_pin, load_config, save_config
+    from server.main import app
+    from server.storage import add_memory, list_memories, set_profile_fact, list_profile_facts
+
+    # Default PIN must never be hardcoded to '1234'
+    assert AppConfig().pin_code == ""
+    assert is_weak_pin("1234") is True
+    assert is_weak_pin("0000") is True
+    assert is_weak_pin("1111") is True
+    assert is_weak_pin("9753") is False
+
+    # Isolate from prior rate-limit lockout state in test_lan_pin_rate_limiter_locks_out_after_repeated_failures
+    monkeypatch.setattr("server.config.record_pin_check", lambda *_a: 0)
+    monkeypatch.setattr(main_mod, "_record_pin_check", lambda *_a: 0)
+    orig_cfg = load_config()
+    try:
+        save_config(orig_cfg.model_copy(update={"require_pin_sensitive": True, "pin_code": "7788"}))
+        with TestClient(app) as client:
+            r = client.post(
+                "/api/config",
+                json={"pin_code": "1234"},
+                headers={"Host": "127.0.0.1:8795", "X-Geanz-Pin": "7788"},
+            )
+            assert r.status_code == 400, f"Expected 400 rejecting weak PIN 1234, got {r.status_code}"
+    finally:
+        save_config(orig_cfg)
+
+    mid = add_memory("Token bocor ghp_AbCdEfGhIjKlMnOpQrStUvWx & OTP 918273", tags="sec-test")
+    rows = [m for m in list_memories(query="sec-test", limit=10) if m["id"] == mid]
+    assert rows
+    assert "AbCdEfGhIjKlMnOpQrStUvWx" not in rows[0]["content"]
+    assert "918273" not in rows[0]["content"]
+
+    set_profile_fact("sec_note", "sk-proj-LeakedProfileToken9988")
+    facts = [f for f in list_profile_facts(limit=10) if f["key"] == "sec_note"]
+    assert not facts or "LeakedProfileToken9988" not in facts[0]["value"]
+
+
 if __name__ == "__main__":
     test_android_remote_pc_command_contract()
     test_read_any_file_blocks_config_and_secrets()

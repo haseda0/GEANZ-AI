@@ -130,14 +130,13 @@ python run.py --lan
 
 ### 4. MCP Server (Claude Code / Cursor / Antigravity)
 
-Gunakan [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) sebagai MCP server `stdio` (`7` tool: `geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, `geanz_parse_ui_tree`):
+Pasang langsung lewat `pip install .` (`geanz-mcp` CLI) atau jalankan [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) sebagai MCP server `stdio` (`FastMCP` SDK + Dual-Engine Rust/Python fallback, bisa jalan langsung tanpa build Rust terlebih dulu) untuk `7` tool (`geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, `geanz_parse_ui_tree`):
 
 ```json
 {
   "mcpServers": {
     "geanz": {
-      "command": "geanz-jarvis/.venv/Scripts/python.exe",
-      "args": ["geanz-jarvis/geanz_mcp.py"],
+      "command": "geanz-mcp",
       "env": {
         "GEANZ_BRIDGE_URL": "http://127.0.0.1:8787"
       }
@@ -146,15 +145,17 @@ Gunakan [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) sebagai MCP ser
 }
 ```
 
+Opsi keamanan tambahan: `GEANZ_MCP_READ_ONLY=1` (kunci mode baca-saja), `GEANZ_MCP_AUTH_TOKEN=...` (wajib pada `--transport streamable-http`), serta `GEANZ_BRIDGE_TLS_PIN=sha256:...` (pinning Leaf/SPKI SHA-256 wajib untuk bridge `https://` LAN).
+
 ### Ringkasan Benchmark ([`BENCHMARKS.md`](BENCHMARKS.md))
 
 Terverifikasi lewat **171 tes otomatis (`87` Android + `31` Python/MCP + `22` Rust Core/JNI + `31` Windows Overdrive)** dan **20/20 (`100%`) eval keamanan/logika** dengan 0 kegagalan. Detail lengkap ada di [`BENCHMARKS.md`](BENCHMARKS.md) serta repositori terpisah [`geanz-overdrive`](https://github.com/haseda0/GEANZ-Overdrive).
 
 ---
 
-## Keamanan
+## Keamanan & Privasi
 
-Detail kebijakan keamanan, SSRF protection, validasi pengirim WhatsApp Web, serta panduan pelaporan celah tersedia di [`SECURITY.md`](SECURITY.md). File rahasia (`data/`, `secrets.properties`, `local.properties`, `.venv/`, `target/`, `build/`) diblokir oleh [`.gitignore`](.gitignore).
+Detail kebijakan keamanan, SSRF protection, single-connection TLS pinning, validasi pengirim WhatsApp Web, serta panduan pelaporan celah tersedia di [`SECURITY.md`](SECURITY.md) dan kebijakan data lengkap di [`PRIVACY.md`](PRIVACY.md). File rahasia (`data/`, `secrets.properties`, `local.properties`, `.venv/`, `target/`, `build/`) diblokir oleh [`.gitignore`](.gitignore).
 
 ---
 

@@ -27,6 +27,7 @@ from .config import (
     BASE_DIR,
     DATA_DIR,
     get_or_create_local_hud_token,
+    is_weak_pin,
     load_config,
     record_pin_check,
     require_pin_or_403,
@@ -244,6 +245,11 @@ async def local_only_guard(request: Request, call_next):
             cfg = await asyncio.to_thread(load_config)
             if not cfg.require_pin_sensitive:
                 return JSONResponse({"ok": False, "detail": "PIN wajib diaktifkan untuk akses LAN."}, status_code=403)
+            if is_weak_pin(cfg.pin_code):
+                return JSONResponse(
+                    {"ok": False, "detail": "PIN LAN masih lemah/default. Ganti PIN terlebih dahulu di pengaturan lokal."},
+                    status_code=403,
+                )
             supplied_pin = (request.headers.get("x-geanz-pin") or request.query_params.get("pin") or "").strip()
             pin_client_key = (request.client.host if request.client else "") or host or "lan"
             ok_pin = verify_pin(cfg, supplied_pin)
@@ -708,6 +714,11 @@ def api_update_config(patch: ConfigUpdate, request: Request):
             clean_pin = str(v or "").strip()
             if will_require_pin and not clean_pin:
                 raise HTTPException(status_code=400, detail="PIN keamanan tidak boleh dikosongkan saat proteksi PIN aktif.")
+            if clean_pin and is_weak_pin(clean_pin):
+                raise HTTPException(
+                    status_code=400,
+                    detail="PIN terlalu lemah/umum (hindari 1234, 0000, atau digit kembar; minimal 4 karakter acak).",
+                )
             updates[k] = clean_pin
             continue
         if k == "ufo3_dir":
@@ -721,8 +732,9 @@ def api_update_config(patch: ConfigUpdate, request: Request):
             continue
         updates[k] = v
 
-    if will_require_pin and not str(updates.get("pin_code", cfg.pin_code) or "").strip():
-        raise HTTPException(status_code=400, detail="Isi PIN keamanan terlebih dahulu sebelum mengaktifkan mode wajib PIN.")
+    eff_pin = str(updates.get("pin_code", cfg.pin_code) or "").strip()
+    if will_require_pin and (not eff_pin or is_weak_pin(eff_pin)):
+        raise HTTPException(status_code=400, detail="Isi PIN keamanan yang kuat terlebih dahulu sebelum mengaktifkan mode wajib PIN.")
 
     updated = update_config_fields(**updates)
     from .ufo_bridge import sync_ufo_api_keys

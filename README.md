@@ -167,14 +167,13 @@ python run.py --lan
 
 ### 4. MCP Server (for Claude Code / Cursor / Antigravity)
 
-Run GEANZ directly inside any MCP-compatible AI IDE via [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py):
+Run GEANZ directly via `pip install .` (`geanz-mcp` CLI) or [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) inside any MCP-compatible AI IDE (`FastMCP` SDK + Dual-Engine Rust/Python security parity, no Rust build required to start):
 
 ```json
 {
   "mcpServers": {
     "geanz": {
-      "command": "geanz-jarvis/.venv/Scripts/python.exe",
-      "args": ["geanz-jarvis/geanz_mcp.py"],
+      "command": "geanz-mcp",
       "env": {
         "GEANZ_BRIDGE_URL": "http://127.0.0.1:8787"
       }
@@ -183,13 +182,15 @@ Run GEANZ directly inside any MCP-compatible AI IDE via [`geanz-jarvis/geanz_mcp
 }
 ```
 
+Optional security flags: `GEANZ_MCP_READ_ONLY=1` (read-only lock), `GEANZ_MCP_AUTH_TOKEN=...` (required in `--transport streamable-http`), and `GEANZ_BRIDGE_TLS_PIN=sha256:...` (mandatory fail-closed Leaf/SPKI pin for LAN `https://` bridges).
+
 Available tools: `geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, and `geanz_parse_ui_tree`.
 
 ---
 
 ## Security & Privacy
 
-See [`SECURITY.md`](SECURITY.md) for full details on SSRF protections, TLS SPKI pinning (surviving Hotspot IP rotation), `Binder.getCallingUid()` enforcement, and credential redaction. Personal runtime files (`data/`, `secrets.properties`, `local.properties`, `.venv/`, `target/`, `build/`) are strictly excluded via [`.gitignore`](.gitignore).
+See [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md) for full details on SSRF protections, single-connection TLS Leaf/SPKI pinning (surviving Hotspot IP rotation), `Binder.getCallingUid()` enforcement, fail-closed PIN policies, and automatic credential redaction. Personal runtime files (`data/`, `secrets.properties`, `local.properties`, `.venv/`, `target/`, `build/`) are strictly excluded via [`.gitignore`](.gitignore).
 
 ---
 

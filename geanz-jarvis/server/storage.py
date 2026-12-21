@@ -156,9 +156,34 @@ def _drop_semantic_best_effort(kind: str, ref_id: str) -> None:
         pass
 
 
+def _redact_before_persist(raw: str) -> str:
+    """Masks tokens, Bearer headers, and sensitive OTP/PIN codes before SQLite persistence."""
+    text = str(raw or "")
+    if not text:
+        return ""
+    try:
+        from mcp_security import redact_text_strict
+
+        rs = None
+        try:
+            import geanz_core as _rs_core
+
+            rs = _rs_core
+        except Exception:
+            rs = None
+        return redact_text_strict(text, rust_mod=rs)
+    except Exception:
+        try:
+            import geanz_core as _rs_core
+
+            return str(_rs_core.redact_secrets(text))
+        except Exception:
+            return text
+
+
 def add_memory(content: str, tags: str = "", remind_at: str = "") -> int:
     now = datetime.now().isoformat(timespec="seconds")
-    c_clean = content.strip()
+    c_clean = _redact_before_persist(content).strip()
     t_clean = tags.strip()
     with _db_tx() as conn:
         cur = conn.execute(
@@ -428,7 +453,7 @@ def delete_learned_skill(skill_id: int) -> None:
 def set_profile_fact(key: str, value: str, source: str = "inferred", confidence: float = 0.9) -> None:
     now = datetime.now().isoformat(timespec="seconds")
     k = key.strip().lower()[:60]
-    v = _sanitize_extracted_fact_value(k, value.strip()[:280])
+    v = _sanitize_extracted_fact_value(k, _redact_before_persist(value).strip()[:280])
     if not k or not v:
         return
     with _db_tx() as conn:

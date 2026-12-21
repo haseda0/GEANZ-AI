@@ -82,8 +82,30 @@ class AppConfig(BaseModel):
     sentinel_enabled: bool = True
     away_guard_enabled: bool = False
     require_pin_sensitive: bool = False
-    pin_code: str = "1234"
+    pin_code: str = ""
     doc_watch_dirs: List[str] = Field(default_factory=_default_watch_dirs)
+
+
+_WEAK_PINS = {
+    "",
+    "0000",
+    "1234",
+    "4321",
+    "000000",
+    "123456",
+    "654321",
+    "1212",
+    "1122",
+    "2580",
+}
+
+
+def is_weak_pin(pin: str) -> bool:
+    """Returns True when a PIN is blank, too short (<4 chars), trivial, or uses a single repeated digit."""
+    s = (pin or "").strip()
+    if len(s) < 4:
+        return True
+    return s in _WEAK_PINS or len(set(s)) <= 1
 
 
 def verify_pin(cfg: AppConfig, supplied_pin: str) -> bool:

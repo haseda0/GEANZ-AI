@@ -8,6 +8,9 @@
 !LICENSE
 !CONTRIBUTING.md
 !SECURITY.md
+!PRIVACY.md
+!pyproject.toml
+!server.json
 !.github/
 !assets/
 !geanz-core/
@@ -33,6 +36,7 @@ secrets.properties
 local.properties
 __pycache__/
 *.py[cod]
+*.egg-info/
 .pytest_cache/
 node_modules/
 target/
