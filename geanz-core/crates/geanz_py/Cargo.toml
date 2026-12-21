@@ -9,4 +9,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 geanz_core = { path = "../geanz_core" }
-pyo3 = { version = "0.28", features = ["extension-module"] }
+pyo3 = { version = "0.30", features = ["extension-module"] }
