@@ -148,6 +148,7 @@ def test_local_tls_cert_covers_san_fingerprint_and_protects_key(tmp_path):
     t = threading.Thread(target=_serve_one, daemon=True)
     t.start()
     cli_ctx = ssl.create_default_context(cafile=str(cert_path))
+    cli_ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     with cli_ctx.wrap_socket(socket.create_connection(("127.0.0.1", port), timeout=3.0), server_hostname="127.0.0.1") as cli:
         peer_der = cli.getpeercert(binary_form=True)
         import hashlib

@@ -244,6 +244,7 @@ def test_mcp_bridge_url_guard_and_single_conn_tls_pinning(tmp_path, monkeypatch)
 
     srv = http.server.HTTPServer(("127.0.0.1", 0), _Handler)
     srv_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    srv_ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     srv_ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
     srv.socket = srv_ctx.wrap_socket(srv.socket, server_side=True)
     port = srv.server_address[1]

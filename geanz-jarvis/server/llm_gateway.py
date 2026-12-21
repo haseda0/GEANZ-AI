@@ -5,6 +5,7 @@ import json
 import re
 import time
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 
 import httpx
 
@@ -135,7 +136,8 @@ async def _resolve_openai_compat(cfg: AppConfig) -> Optional[tuple[str, str, str
         return None
     base = (cfg.openai_compat_base_url or "https://api.groq.com/openai/v1").rstrip("/")
     model = (cfg.openai_compat_model or "llama-3.3-70b-versatile").strip()
-    if key.startswith("sk-or-") and "groq.com" in base:
+    host = (urlparse(base).hostname or "").lower()
+    if key.startswith("sk-or-") and (host == "groq.com" or host.endswith(".groq.com")):
         base = "https://openrouter.ai/api/v1"
         model = "nvidia/nemotron-3.5-lightning:free"
     return key, base, model
