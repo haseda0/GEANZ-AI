@@ -39,6 +39,21 @@ def _db_tx() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
+@contextlib.contextmanager
+def _db_ro() -> Iterator[Optional[sqlite3.Connection]]:
+    """Opens SQLite in strict read-only URI mode; yields None without creating files if missing."""
+    db_file = Path(DB_PATH)
+    if not db_file.exists():
+        yield None
+        return
+    conn = sqlite3.connect(f"file:{db_file.resolve().as_posix()}?mode=ro", uri=True, timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
 def init_db(force: bool = False) -> None:
     global _INITIALIZED_DB_PATH
     resolved = Path(DB_PATH)
@@ -205,33 +220,38 @@ def _safe_fts_query(raw: str) -> str:
 
 def list_memories(query: str = "", limit: int = 30) -> List[Dict[str, Any]]:
     q_clean = (query or "").strip()
-    with _db_tx() as conn:
-        if q_clean:
-            fts_q = _safe_fts_query(q_clean)
-            if fts_q:
-                try:
-                    rows = conn.execute(
-                        """
-                        SELECT m.* FROM memories m
-                        JOIN memories_fts f ON m.id = f.rowid
-                        WHERE memories_fts MATCH ?
-                        ORDER BY m.id DESC LIMIT ?
-                        """,
-                        (fts_q, limit),
-                    ).fetchall()
-                    if rows:
-                        return [dict(r) for r in rows]
-                except Exception:
-                    pass
-            q = f"%{q_clean}%"
-            rows = conn.execute(
-                "SELECT * FROM memories WHERE content LIKE ? OR tags LIKE ? ORDER BY id DESC LIMIT ?",
-                (q, q, limit),
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                "SELECT * FROM memories ORDER BY id DESC LIMIT ?", (limit,)
-            ).fetchall()
+    with _db_ro() as conn:
+        if conn is None:
+            return []
+        try:
+            if q_clean:
+                fts_q = _safe_fts_query(q_clean)
+                if fts_q:
+                    try:
+                        rows = conn.execute(
+                            """
+                            SELECT m.* FROM memories m
+                            JOIN memories_fts f ON m.id = f.rowid
+                            WHERE memories_fts MATCH ?
+                            ORDER BY m.id DESC LIMIT ?
+                            """,
+                            (fts_q, limit),
+                        ).fetchall()
+                        if rows:
+                            return [dict(r) for r in rows]
+                    except Exception:
+                        pass
+                q = f"%{q_clean}%"
+                rows = conn.execute(
+                    "SELECT * FROM memories WHERE content LIKE ? OR tags LIKE ? ORDER BY id DESC LIMIT ?",
+                    (q, q, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM memories ORDER BY id DESC LIMIT ?", (limit,)
+                ).fetchall()
+        except sqlite3.OperationalError:
+            return []
     return [dict(r) for r in rows]
 
 
@@ -475,11 +495,16 @@ def set_profile_fact(key: str, value: str, source: str = "inferred", confidence:
 
 
 def list_profile_facts(limit: int = 30) -> List[Dict[str, Any]]:
-    with _db_tx() as conn:
-        rows = conn.execute(
-            "SELECT * FROM user_profile ORDER BY confidence DESC, updated_at DESC LIMIT ?",
-            (limit,),
-        ).fetchall()
+    with _db_ro() as conn:
+        if conn is None:
+            return []
+        try:
+            rows = conn.execute(
+                "SELECT * FROM user_profile ORDER BY confidence DESC, updated_at DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return []
     return [dict(r) for r in rows]
 
 

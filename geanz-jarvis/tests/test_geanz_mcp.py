@@ -433,9 +433,33 @@ def test_mcp_auth_read_only_scope_and_rate_limit(monkeypatch):
     assert err
 
     geanz_mcp.reset_rate_limits()
+
+
+def test_mcp_memory_search_is_strictly_readonly_when_fallback_db_missing(tmp_path, monkeypatch):
+    # Even when server.storage is bypassed and no DB exists yet, geanz_memory_search must NOT create/mutate SQLite files.
+    fake_db = tmp_path / "nonexistent_jarvis.db"
+    monkeypatch.setattr(geanz_mcp, "_HAS_SERVER_STORAGE", False)
+    monkeypatch.setattr(geanz_mcp, "_fallback_db_path", lambda: fake_db)
+    err, res = _call_tool("geanz_memory_search", {"query": "anything", "limit": 5})
+    assert not err
+    assert res["memories"] == []
+    assert res["profile_facts"] == []
+    assert not fake_db.exists(), "Read-only geanz_memory_search created/mutated SQLite DB file!"
     monkeypatch.setenv("GEANZ_MCP_READ_RPM", "2")
     assert not _call_tool("geanz_security_check_url", {"url": "https://api.openai.com/v1"})[0]
     assert not _call_tool("geanz_security_check_url", {"url": "https://api.openai.com/v1"})[0]
     err3, rl_msg = _call_tool("geanz_security_check_url", {"url": "https://api.openai.com/v1"})
     assert err3 and "rate limit" in rl_msg.lower()
     geanz_mcp.reset_rate_limits()
+
+
+def test_mcp_memory_search_is_strictly_readonly_when_fallback_db_missing(tmp_path, monkeypatch):
+    # Even when server.storage is bypassed and no DB exists yet, geanz_memory_search must NOT create/mutate SQLite files.
+    fake_db = tmp_path / "nonexistent_jarvis.db"
+    monkeypatch.setattr(geanz_mcp, "_HAS_SERVER_STORAGE", False)
+    monkeypatch.setattr(geanz_mcp, "_fallback_db_path", lambda: fake_db)
+    err, res = _call_tool("geanz_memory_search", {"query": "anything", "limit": 5})
+    assert not err
+    assert res["memories"] == []
+    assert res["profile_facts"] == []
+    assert not fake_db.exists(), "Read-only geanz_memory_search created/mutated SQLite DB file!"

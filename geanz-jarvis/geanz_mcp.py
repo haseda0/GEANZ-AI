@@ -115,7 +115,8 @@ def _fallback_db_path() -> Path:
 
 
 @contextmanager
-def _fallback_db_conn() -> Iterator[sqlite3.Connection]:
+def _fallback_write_conn() -> Iterator[sqlite3.Connection]:
+    """Opens writable SQLite fallback DB and initializes schema strictly for write calls."""
     db_path = _fallback_db_path()
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path, timeout=15.0)
@@ -150,6 +151,22 @@ def _fallback_db_conn() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
+@contextmanager
+def _fallback_readonly_conn() -> Iterator[Optional[sqlite3.Connection]]:
+    """Opens SQLite in strict read-only URI mode; yields None without creating files if missing."""
+    db_path = _fallback_db_path()
+    if not db_path.exists():
+        yield None
+        return
+    ro_uri = f"file:{db_path.resolve().as_posix()}?mode=ro"
+    conn = sqlite3.connect(ro_uri, uri=True, timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
 def _store_add_memory(content: str, tags: str = "") -> int:
     clean_content = redact_text_strict(content, rust_mod=_active_rust()).strip()
     if not clean_content:
@@ -157,7 +174,7 @@ def _store_add_memory(content: str, tags: str = "") -> int:
     if _HAS_SERVER_STORAGE:
         return int(_srv_add_memory(clean_content, tags=tags))
     now = datetime.now().isoformat(timespec="seconds")
-    with _fallback_db_conn() as conn:
+    with _fallback_write_conn() as conn:
         cur = conn.execute(
             "INSERT INTO memories (content, tags, remind_at, reminded, created_at) VALUES (?, ?, '', 0, ?)",
             (clean_content, tags.strip(), now),
@@ -169,27 +186,37 @@ def _store_list_memories(query: str = "", limit: int = 10) -> List[Dict[str, Any
     if _HAS_SERVER_STORAGE:
         return list(_srv_list_memories(query=query, limit=limit))
     q_clean = (query or "").strip()
-    with _fallback_db_conn() as conn:
-        if q_clean:
-            like = f"%{q_clean}%"
-            rows = conn.execute(
-                "SELECT * FROM memories WHERE content LIKE ? OR tags LIKE ? ORDER BY id DESC LIMIT ?",
-                (like, like, limit),
-            ).fetchall()
-        else:
-            rows = conn.execute("SELECT * FROM memories ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
-        return [dict(r) for r in rows]
+    with _fallback_readonly_conn() as conn:
+        if conn is None:
+            return []
+        try:
+            if q_clean:
+                like = f"%{q_clean}%"
+                rows = conn.execute(
+                    "SELECT * FROM memories WHERE content LIKE ? OR tags LIKE ? ORDER BY id DESC LIMIT ?",
+                    (like, like, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM memories ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+            return [dict(r) for r in rows]
+        except sqlite3.OperationalError:
+            return []
 
 
 def _store_list_profile_facts(limit: int = 10) -> List[Dict[str, Any]]:
     if _HAS_SERVER_STORAGE:
         return list(_srv_list_profile_facts(limit=limit))
-    with _fallback_db_conn() as conn:
-        rows = conn.execute(
-            "SELECT * FROM user_profile ORDER BY confidence DESC, updated_at DESC LIMIT ?",
-            (limit,),
-        ).fetchall()
-        return [dict(r) for r in rows]
+    with _fallback_readonly_conn() as conn:
+        if conn is None:
+            return []
+        try:
+            rows = conn.execute(
+                "SELECT * FROM user_profile ORDER BY confidence DESC, updated_at DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+            return [dict(r) for r in rows]
+        except sqlite3.OperationalError:
+            return []
 
 
 PROTOCOL_VERSION = "2024-11-05"
