@@ -14,5 +14,5 @@ sqlite-vec>=0.1.6
 av>=13.0.0
 numpy>=1.26.0
 maturin>=1.7.0
-cryptography>=44.0.0
+cryptography>=51.0.1
 pytest>=8.0.0
