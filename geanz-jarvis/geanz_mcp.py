@@ -205,7 +205,13 @@ TOOLS: List[Dict[str, Any]] = [
             },
             "additionalProperties": False,
         },
-        "annotations": {"title": "GEANZ Bridge Status", "readOnlyHint": True, "idempotentHint": True},
+        "annotations": {
+            "title": "GEANZ Bridge Status",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "geanz_send_device_command",
@@ -225,7 +231,13 @@ TOOLS: List[Dict[str, Any]] = [
             "required": ["command"],
             "additionalProperties": False,
         },
-        "annotations": {"title": "Send GEANZ Device Command", "readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+        "annotations": {
+            "title": "Send GEANZ Device Command",
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": True,
+        },
     },
     {
         "name": "geanz_memory_search",
@@ -238,7 +250,13 @@ TOOLS: List[Dict[str, Any]] = [
             },
             "additionalProperties": False,
         },
-        "annotations": {"title": "Search GEANZ Memory", "readOnlyHint": True, "idempotentHint": True},
+        "annotations": {
+            "title": "Search GEANZ Memory",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "geanz_memory_extract_facts",
@@ -252,7 +270,13 @@ TOOLS: List[Dict[str, Any]] = [
             "required": ["text"],
             "additionalProperties": False,
         },
-        "annotations": {"title": "Extract User Facts (0ms Rust)", "readOnlyHint": False, "idempotentHint": False},
+        "annotations": {
+            "title": "Extract User Facts (0ms Rust)",
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "geanz_security_check_url",
@@ -265,7 +289,13 @@ TOOLS: List[Dict[str, Any]] = [
             "required": ["url"],
             "additionalProperties": False,
         },
-        "annotations": {"title": "SSRF URL Guard", "readOnlyHint": True, "idempotentHint": True},
+        "annotations": {
+            "title": "SSRF URL Guard",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "geanz_security_redact",
@@ -278,7 +308,13 @@ TOOLS: List[Dict[str, Any]] = [
             "required": ["text"],
             "additionalProperties": False,
         },
-        "annotations": {"title": "Redact Sensitive Text", "readOnlyHint": True, "idempotentHint": True},
+        "annotations": {
+            "title": "Redact Sensitive Text",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "geanz_parse_ui_tree",
@@ -293,7 +329,13 @@ TOOLS: List[Dict[str, Any]] = [
             "required": ["xml"],
             "additionalProperties": False,
         },
-        "annotations": {"title": "Parse Android UI XML", "readOnlyHint": True, "idempotentHint": True},
+        "annotations": {
+            "title": "Parse Android UI XML",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
 ]
 

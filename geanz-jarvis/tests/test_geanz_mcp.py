@@ -37,7 +37,8 @@ def test_mcp_handshake_and_tool_catalog():
     assert notif is None
 
     listing = geanz_mcp.handle_jsonrpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    names = {t["name"] for t in listing["result"]["tools"]}
+    tools = listing["result"]["tools"]
+    names = {t["name"] for t in tools}
     assert {
         "geanz_bridge_status",
         "geanz_send_device_command",
@@ -47,6 +48,13 @@ def test_mcp_handshake_and_tool_catalog():
         "geanz_security_redact",
         "geanz_parse_ui_tree",
     }.issubset(names)
+
+    required_hints = ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")
+    for tool in tools:
+        ann = tool.get("annotations") or {}
+        for hint in required_hints:
+            assert hint in ann, f"{tool['name']} missing annotation hint {hint}"
+            assert isinstance(ann[hint], bool), f"{tool['name']}.{hint} must be bool"
 
 
 def test_mcp_security_ssrf_redaction_and_ui_xml():
