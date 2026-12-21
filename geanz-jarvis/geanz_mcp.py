@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Annotated, Any, Callable, Dict, Iterator, List, Literal, Optional
 
 import httpx
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
 ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
@@ -273,11 +273,77 @@ def _bridge_settings() -> tuple[str, str, str, bool]:
     return url, pin, tls_pin, trust_ca
 
 
+class BridgeStatusOutput(BaseModel):
+    reachable: bool = Field(description="True when /api/ping responded with HTTP 200.")
+    bridge_url: str = Field(description="Sanitized configured bridge URL with any credentials removed.")
+    status_code: Optional[int] = Field(default=None, description="HTTP status code returned by /api/ping when reachable.")
+    payload: Any = Field(default=None, description="Parsed JSON or truncated text payload from /api/ping.")
+    error: Optional[str] = Field(default=None, description="Redacted error message when connection or TLS check fails.")
+    hint: Optional[str] = Field(default=None, description="Actionable step to start or configure the bridge when offline.")
+
+
+class DeviceCommandOutput(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    ok: Optional[bool] = Field(default=None, description="Whether the bridge accepted and completed the command.")
+    reply: Optional[str] = Field(default=None, description="Secret-redacted natural-language reply from the bridge.")
+    tool: Optional[str] = Field(default=None, description="Primary internal action handler selected by the bridge.")
+    engine: Optional[str] = Field(default=None, description="Execution source descriptor reported by the bridge.")
+    plan: Optional[List[Dict[str, Any]]] = Field(default=None, description="Optional executed multi-step plan details.")
+
+
+class MemorySearchOutput(BaseModel):
+    query: str = Field(description="Normalized FTS5 query string (empty when listing recent entries).")
+    memories: List[Dict[str, Any]] = Field(description="Matching SQLite memory rows with credentials redacted.")
+    profile_facts: List[Dict[str, Any]] = Field(description="Stored non-sensitive user profile facts.")
+
+
+class ExtractedFactItem(BaseModel):
+    key: str = Field(description="Normalized attribute key such as user_name, favorite_game, occupation, or city.")
+    value: str = Field(description="Extracted non-sensitive attribute value.")
+    importance: int = Field(description="Deterministic priority weight (higher means core identity vs preference).")
+    summary: str = Field(description="Redacted single-line summary ready for persistent memory storage.")
+
+
+class ExtractFactsOutput(BaseModel):
+    facts: List[ExtractedFactItem] = Field(description="Extracted non-sensitive facts after secret filtering.")
+    count: int = Field(description="Total number of safe facts extracted.")
+    saved: bool = Field(description="True if extracted summaries were written to SQLite storage.")
+    saved_ids: List[int] = Field(description="SQLite row IDs inserted when saved=true; empty otherwise.")
+
+
+class CheckUrlOutput(BaseModel):
+    url: str = Field(description="Normalized candidate URL with embedded credentials stripped.")
+    allowed: bool = Field(description="True only when HTTPS and all resolved IPs are public non-reserved targets.")
+    detail: str = Field(description="Policy verdict explaining pass or specific SSRF/DNS-rebinding violation.")
+
+
+class RedactTextOutput(BaseModel):
+    redacted_text: str = Field(description="Input text with OTPs, PINs, API keys, JWTs, Bearer tokens, and URL credentials masked.")
+    changed: bool = Field(description="True when one or more sensitive values were detected and replaced.")
+
+
+class ParseUiTreeOutput(BaseModel):
+    active_package: str = Field(description="Foreground Android package name extracted from the XML hierarchy.")
+    node_count: int = Field(description="Number of non-password UI nodes included in compact_tree.")
+    compact_tree: str = Field(description="Compact UI tree formatted for LLM planning with password='true' nodes removed.")
+    matched_center: Optional[List[int]] = Field(
+        default=None, description="Center [x, y] pixel coordinates for query, or null if omitted or unmatched."
+    )
+
+
+def _as_dict(value: Any) -> Dict[str, Any]:
+    return value.model_dump() if isinstance(value, BaseModel) else value
+
+
 mcp = FastMCP(
     "geanz_mcp",
     instructions=(
-        "GEANZ-AI MCP Server exposing dual-engine (Rust/Python) SSRF URL validation, "
-        "secret redaction, Android UI XML parsing, FTS5 memory lookup, and pinned bridge control."
+        "GEANZ-AI MCP Server for local-first agent security, SQLite FTS5 memory, Android UI XML parsing, and bridge control. "
+        "Routing: check connectivity with geanz_bridge_status before geanz_send_device_command; parse local Android XML with "
+        "geanz_parse_ui_tree instead of calling the live bridge; query prior facts with geanz_memory_search or extract/save "
+        "new preferences with geanz_memory_extract_facts; validate URLs with geanz_security_check_url and scrub secrets with "
+        "geanz_security_redact."
     ),
     website_url="https://github.com/haseda0/GEANZ-AI",
 )
@@ -286,7 +352,12 @@ mcp = FastMCP(
 @mcp.tool(
     name="geanz_bridge_status",
     title="GEANZ Bridge Status",
-    description="Check reachability of the configured GEANZ Desktop/Android bridge via /api/ping.",
+    description=(
+        "Read-only health check against the GEANZ Desktop/Android bridge via GET /api/ping. "
+        "Use before geanz_send_device_command to verify connectivity and TLS pinning, or to inspect bridge config without running actions "
+        "(use geanz_parse_ui_tree instead for offline XML parsing). "
+        "Returns reachable (bool), sanitized bridge_url, HTTP status_code/payload, or redacted error and hint."
+    ),
     annotations=ToolAnnotations(
         title="GEANZ Bridge Status",
         readOnlyHint=True,
@@ -296,8 +367,11 @@ mcp = FastMCP(
     ),
 )
 def geanz_bridge_status(
-    timeout_sec: Annotated[float, Field(ge=0.5, le=30.0, description="Request timeout in seconds.")] = 4.0,
-) -> Dict[str, Any]:
+    timeout_sec: Annotated[
+        float,
+        Field(ge=0.5, le=30.0, description="HTTP request timeout in seconds (0.5-30.0, default 4.0) for /api/ping."),
+    ] = 4.0,
+) -> BridgeStatusOutput:
     """Checks reachability and status of the local or TLS-pinned GEANZ bridge cleanly."""
     _rate_limit_check("geanz_bridge_status", is_write=False)
     timeout = _validate_finite_float(timeout_sec, "timeout_sec", 0.5, 30.0)
@@ -307,7 +381,7 @@ def geanz_bridge_status(
     try:
         target = validate_bridge_target(raw_url, pin, tls_pin, trust_system_ca=trust_ca)
     except Exception as exc:
-        return sanitize_payload(
+        cleaned = sanitize_payload(
             {
                 "reachable": False,
                 "bridge_url": strip_url_credentials(raw_url),
@@ -316,13 +390,14 @@ def geanz_bridge_status(
             },
             rust_mod=rust,
         )
+        return BridgeStatusOutput.model_validate(cleaned)
 
     try:
         with make_bridge_http_client(httpx.Client, timeout, target) as client:
             resp = client.get(f"{target.base_url}/api/ping")
         is_json = resp.headers.get("content-type", "").startswith("application/json")
         payload = resp.json() if is_json else resp.text[:300]
-        return sanitize_payload(
+        cleaned = sanitize_payload(
             {
                 "reachable": resp.status_code == 200,
                 "status_code": resp.status_code,
@@ -331,8 +406,9 @@ def geanz_bridge_status(
             },
             rust_mod=rust,
         )
+        return BridgeStatusOutput.model_validate(cleaned)
     except Exception as exc:
-        return sanitize_payload(
+        cleaned = sanitize_payload(
             {
                 "reachable": False,
                 "bridge_url": target.base_url,
@@ -341,12 +417,18 @@ def geanz_bridge_status(
             },
             rust_mod=rust,
         )
+        return BridgeStatusOutput.model_validate(cleaned)
 
 
 @mcp.tool(
     name="geanz_send_device_command",
     title="Send GEANZ Device Command",
-    description="Send a natural-language task or automation command to the GEANZ bridge (redacts secrets in replies).",
+    description=(
+        "Execute a natural-language task or automation command on the live GEANZ Desktop/Android bridge via POST /api/command (secrets redacted in replies). "
+        "Preflight with geanz_bridge_status first if reachability is unknown; use geanz_parse_ui_tree for offline Android XML parsing, or geanz_memory_search for saved facts. "
+        "Execution modes: 'auto' (automatic router, default), 'jarvis' (fast single-turn assistant), 'super' (deep multi-step planner), 'godmode' (multi-agent council), 'ufo' (desktop UI automation). "
+        "Raises PermissionError if GEANZ_MCP_READ_ONLY=1 or if GEANZ_BRIDGE_PIN is unset on non-loopback bridges. Returns ok, redacted reply, tool, engine, and optional plan steps."
+    ),
     annotations=ToolAnnotations(
         title="Send GEANZ Device Command",
         readOnlyHint=False,
@@ -356,14 +438,23 @@ def geanz_bridge_status(
     ),
 )
 def geanz_send_device_command(
-    command: Annotated[str, Field(min_length=1, max_length=2000, description="Natural-language command for GEANZ.")],
+    command: Annotated[
+        str,
+        Field(min_length=1, max_length=2000, description="Natural-language instruction or task for GEANZ (1-2000 chars, e.g. 'check CPU usage' or 'open browser')."),
+    ],
     mode: Annotated[
         Literal["auto", "super", "godmode", "jarvis", "ufo"],
-        Field(description="Execution mode on the GEANZ bridge."),
+        Field(description="Bridge planner mode: 'auto' (recommended router), 'jarvis' (fast assistant), 'super' (multi-step reasoning), 'godmode' (council), or 'ufo' (GUI control)."),
     ] = "auto",
-    with_voice: Annotated[bool, Field(description="Whether to request TTS voice output on bridge.")] = False,
-    timeout_sec: Annotated[float, Field(ge=1.0, le=120.0, description="Request timeout in seconds.")] = 15.0,
-) -> Dict[str, Any]:
+    with_voice: Annotated[
+        bool,
+        Field(description="Set true to also play spoken TTS output on the bridge device; false (default) returns text only."),
+    ] = False,
+    timeout_sec: Annotated[
+        float,
+        Field(ge=1.0, le=120.0, description="HTTP request timeout in seconds (1.0-120.0, default 15.0) for bridge command completion."),
+    ] = 15.0,
+) -> DeviceCommandOutput:
     """Forwards a scoped command to the GEANZ bridge with TLS pinning, PIN fail-closed guard, and output redaction."""
     if _is_read_only_mode():
         raise PermissionError("Blocked in read-only mode (GEANZ_MCP_READ_ONLY=1).")
@@ -394,13 +485,20 @@ def geanz_send_device_command(
         resp.raise_for_status()
         data = resp.json()
 
-    return sanitize_payload(data, rust_mod=_active_rust())
+    cleaned = sanitize_payload(data, rust_mod=_active_rust())
+    if not isinstance(cleaned, dict):
+        cleaned = {"reply": str(cleaned)}
+    return DeviceCommandOutput.model_validate(cleaned)
 
 
 @mcp.tool(
     name="geanz_memory_search",
     title="Search GEANZ Memory",
-    description="Search GEANZ persistent SQLite FTS5 memories and user profile facts (with secret redaction).",
+    description=(
+        "Read-only query across GEANZ's local SQLite FTS5 memories and structured user profile facts (credentials redacted on output). "
+        "Use this to recall prior context without modifying storage; choose geanz_memory_extract_facts instead to parse or persist new facts from user text. "
+        "Returns query, matching memories list, and profile_facts list (empty lists when no SQLite store exists yet)."
+    ),
     annotations=ToolAnnotations(
         title="Search GEANZ Memory",
         readOnlyHint=True,
@@ -410,16 +508,22 @@ def geanz_send_device_command(
     ),
 )
 def geanz_memory_search(
-    query: Annotated[str, Field(max_length=256, description="FTS5 search keywords (empty lists recent items).")] = "",
-    limit: Annotated[int, Field(ge=1, le=50, description="Maximum rows to return.")] = 10,
-) -> Dict[str, Any]:
+    query: Annotated[
+        str,
+        Field(max_length=256, description="FTS5 search keywords (0-256 chars, e.g. 'Rust laptop'); leave empty '' to return recent memories."),
+    ] = "",
+    limit: Annotated[
+        int,
+        Field(ge=1, le=50, description="Maximum memory rows and profile facts to return (1-50, default 10)."),
+    ] = 10,
+) -> MemorySearchOutput:
     """Queries persistent memories & user profile facts and scrubs any sensitive tokens before returning."""
     _rate_limit_check("geanz_memory_search", is_write=False)
     clean_query = str(query or "").strip()[:256]
     bounded_limit = max(1, min(50, int(limit)))
     memories = _store_list_memories(query=clean_query, limit=bounded_limit)
     profiles = _store_list_profile_facts(limit=bounded_limit)
-    return sanitize_payload(
+    cleaned = sanitize_payload(
         {
             "query": clean_query,
             "memories": memories,
@@ -427,14 +531,20 @@ def geanz_memory_search(
         },
         rust_mod=_active_rust(),
     )
+    return MemorySearchOutput.model_validate(cleaned)
 
 
 @mcp.tool(
     name="geanz_memory_extract_facts",
-    title="Extract User Facts (0ms Dual-Engine)",
-    description="Extract structured user identity/preferences without an LLM using Rust geanz_core or Python fallback.",
+    title="Extract User Facts (Deterministic)",
+    description=(
+        "Deterministically parse non-sensitive user identity and preference attributes (user_name, favorite_game, hobby, occupation, city) from text with zero LLM calls, filtering out tokens and secrets. "
+        "Use this instead of geanz_memory_search when ingesting new user text, or use geanz_security_redact when you only need credential scrubbing. "
+        "Defaults to save=false (read-only preview); set save=true to persist redacted summaries into SQLite (blocked with PermissionError if GEANZ_MCP_READ_ONLY=1). "
+        "Returns facts ([{key, value, importance, summary}]), count, saved flag, and saved_ids."
+    ),
     annotations=ToolAnnotations(
-        title="Extract User Facts (0ms Dual-Engine)",
+        title="Extract User Facts (Deterministic)",
         readOnlyHint=False,
         destructiveHint=False,
         idempotentHint=False,
@@ -442,9 +552,15 @@ def geanz_memory_search(
     ),
 )
 def geanz_memory_extract_facts(
-    text: Annotated[str, Field(min_length=1, max_length=8000, description="User sentence to extract structured facts from.")],
-    save: Annotated[bool, Field(description="Optionally persist non-sensitive extracted facts to SQLite memory.")] = False,
-) -> Dict[str, Any]:
+    text: Annotated[
+        str,
+        Field(min_length=1, max_length=8000, description="Natural-language user sentence to parse (1-8000 chars, e.g. 'My name is Haseda, I live in Jakarta'). Secrets are skipped."),
+    ],
+    save: Annotated[
+        bool,
+        Field(description="Default false returns preview only without writing to disk; set true to persist redacted summaries to SQLite memory."),
+    ] = False,
+) -> ExtractFactsOutput:
     """Deterministically extracts non-sensitive user preferences and optionally persists redacted summaries."""
     will_save = bool(save)
     if will_save and _is_read_only_mode():
@@ -476,18 +592,22 @@ def geanz_memory_extract_facts(
     if will_save:
         for f in sanitized_facts:
             saved_ids.append(_store_add_memory(str(f["summary"]), tags=f"profile:{f['key']}"))
-    return {
-        "facts": sanitized_facts,
-        "count": len(sanitized_facts),
-        "saved": will_save,
-        "saved_ids": saved_ids,
-    }
+    return ExtractFactsOutput(
+        facts=[ExtractedFactItem.model_validate(f) for f in sanitized_facts],
+        count=len(sanitized_facts),
+        saved=will_save,
+        saved_ids=saved_ids,
+    )
 
 
 @mcp.tool(
     name="geanz_security_check_url",
     title="SSRF URL Guard",
-    description="Validate an outbound HTTPS URL against SSRF rules (blocks loopback, RFC1918, metadata, CGNAT, IPv6-mapped).",
+    description=(
+        "Read-only SSRF and DNS-rebinding validator for candidate outbound URLs (blocks non-HTTPS, localhost, RFC1918, metadata 169.254.0.0/16, CGNAT 100.64.0.0/10, and IPv6-mapped IPv4). "
+        "Call this before fetching remote URLs; use geanz_security_redact instead to mask credentials in text, or geanz_bridge_status to check the local bridge. "
+        "Returns sanitized url, allowed boolean (treat false as unsafe/blocked), and policy detail."
+    ),
     annotations=ToolAnnotations(
         title="SSRF URL Guard",
         readOnlyHint=True,
@@ -497,25 +617,32 @@ def geanz_memory_extract_facts(
     ),
 )
 def geanz_security_check_url(
-    url: Annotated[str, Field(min_length=1, max_length=2048, description="Candidate outbound HTTPS URL to verify.")],
-) -> Dict[str, Any]:
-    """Validates whether an outbound URL points strictly to a public HTTPS destination (Dual-Engine Rust/Python)."""
+    url: Annotated[
+        str,
+        Field(min_length=1, max_length=2048, description="Candidate outbound HTTPS URL to validate (1-2048 chars, e.g. 'https://api.openai.com/v1')."),
+    ],
+) -> CheckUrlOutput:
+    """Validates whether an outbound URL points strictly to a public HTTPS destination."""
     _rate_limit_check("geanz_security_check_url", is_write=False)
     clean_url = str(url or "").strip()
     if not clean_url or len(clean_url) > 2048:
         raise ValueError("'url' must be between 1 and 2048 characters.")
     allowed, detail = validate_public_https_url_safe(clean_url, rust_mod=_active_rust())
-    return {
-        "url": strip_url_credentials(clean_url),
-        "allowed": allowed,
-        "detail": redact_text_strict(detail, rust_mod=_active_rust()),
-    }
+    return CheckUrlOutput(
+        url=strip_url_credentials(clean_url),
+        allowed=allowed,
+        detail=redact_text_strict(detail, rust_mod=_active_rust()),
+    )
 
 
 @mcp.tool(
     name="geanz_security_redact",
     title="Redact Sensitive Text",
-    description="Redact OTP codes, API keys, JWTs, URL credentials, and Bearer tokens via Rust/Python Dual-Engine.",
+    description=(
+        "Read-only text sanitizer that masks OTP codes, PINs, API keys, JWTs, Bearer headers, and embedded URL credentials. "
+        "Choose this over geanz_security_check_url (SSRF URL check) or geanz_memory_extract_facts (preference extraction) when scrubbing logs, prompts, or replies. "
+        "Returns redacted_text and changed (bool indicating whether any secret was masked)."
+    ),
     annotations=ToolAnnotations(
         title="Redact Sensitive Text",
         readOnlyHint=True,
@@ -525,21 +652,28 @@ def geanz_security_check_url(
     ),
 )
 def geanz_security_redact(
-    text: Annotated[str, Field(max_length=32000, description="Text to scrub sensitive credentials from.")],
-) -> Dict[str, Any]:
+    text: Annotated[
+        str,
+        Field(max_length=32000, description="Text to inspect and mask credentials from (0-32000 chars, e.g. logs or headers with Bearer tokens)."),
+    ],
+) -> RedactTextOutput:
     """Masks OTPs, PINs, API keys, JWTs, Bearer tokens, and embedded URL passwords."""
     _rate_limit_check("geanz_security_redact", is_write=False)
     raw = str(text or "")
     if len(raw) > 32000:
         raise ValueError("'text' exceeds 32000 characters limit.")
     redacted = redact_text_strict(raw, rust_mod=_active_rust())
-    return {"redacted_text": redacted, "changed": redacted != raw}
+    return RedactTextOutput(redacted_text=redacted, changed=(redacted != raw))
 
 
 @mcp.tool(
     name="geanz_parse_ui_tree",
     title="Parse Android UI XML",
-    description="Parse Android uiautomator XML safely (strips password='true', handles literal '>', locates target center).",
+    description=(
+        "Read-only offline parser for Android uiautomator XML dumps: strips password='true' nodes, preserves literal '>' inside attributes, and optionally resolves target tap center [x, y]. "
+        "Use this instead of geanz_send_device_command when you already hold UI XML locally and need privacy-safe layout extraction or tap coordinates. "
+        "Returns active_package, node_count, compact_tree string, and matched_center ([x, y] or null)."
+    ),
     annotations=ToolAnnotations(
         title="Parse Android UI XML",
         readOnlyHint=True,
@@ -549,10 +683,19 @@ def geanz_security_redact(
     ),
 )
 def geanz_parse_ui_tree(
-    xml: Annotated[str, Field(min_length=1, max_length=512000, description="Raw uiautomator XML hierarchy dump.")],
-    query: Annotated[str, Field(max_length=256, description="Optional text or content-desc to resolve center (x, y).")] = "",
-    max_chars: Annotated[int, Field(ge=800, le=32000, description="Maximum formatted characters in compact_tree.")] = 4000,
-) -> Dict[str, Any]:
+    xml: Annotated[
+        str,
+        Field(min_length=1, max_length=512000, description="Raw Android uiautomator XML hierarchy dump (1-512000 chars, e.g. '<hierarchy><node .../></hierarchy>')."),
+    ],
+    query: Annotated[
+        str,
+        Field(max_length=256, description="Optional text or content-desc substring (0-256 chars) to resolve tap center [x, y]; omit for tree only."),
+    ] = "",
+    max_chars: Annotated[
+        int,
+        Field(ge=800, le=32000, description="Maximum characters allowed in compact_tree output (800-32000, default 4000)."),
+    ] = 4000,
+) -> ParseUiTreeOutput:
     """Parses uiautomator XML into a compact password-free tree and resolves clickable UI target coordinates."""
     _rate_limit_check("geanz_parse_ui_tree", is_write=False)
     raw_xml = str(xml or "")
@@ -571,7 +714,7 @@ def geanz_parse_ui_tree(
             raw_xml, max_chars=bounded_chars, query=clean_query
         )
 
-    return sanitize_payload(
+    cleaned = sanitize_payload(
         {
             "active_package": active_pkg,
             "node_count": node_count,
@@ -580,9 +723,10 @@ def geanz_parse_ui_tree(
         },
         rust_mod=rust,
     )
+    return ParseUiTreeOutput.model_validate(cleaned)
 
 
-TOOL_FUNCTIONS: Dict[str, Callable[..., Dict[str, Any]]] = {
+TOOL_FUNCTIONS: Dict[str, Callable[..., Any]] = {
     "geanz_bridge_status": geanz_bridge_status,
     "geanz_send_device_command": geanz_send_device_command,
     "geanz_memory_search": geanz_memory_search,
@@ -603,14 +747,15 @@ def _build_tools_metadata() -> List[Dict[str, Any]]:
             schema.setdefault("type", "object")
             schema["additionalProperties"] = False
             ann = t.annotations.model_dump(exclude_none=True) if t.annotations else {}
-            built.append(
-                {
-                    "name": t.name,
-                    "description": t.description or "",
-                    "inputSchema": schema,
-                    "annotations": ann,
-                }
-            )
+            entry: Dict[str, Any] = {
+                "name": t.name,
+                "description": t.description or "",
+                "inputSchema": schema,
+                "annotations": ann,
+            }
+            if getattr(t, "output_schema", None):
+                entry["outputSchema"] = dict(t.output_schema)
+            built.append(entry)
         return built
     return []  # pragma: no cover
 
@@ -664,14 +809,17 @@ def handle_jsonrpc(req: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             if allowed_keys and unknown_keys:
                 raise ValueError(f"Unexpected argument(s): {', '.join(sorted(unknown_keys))}")
 
-            res = TOOL_FUNCTIONS[name](**args)
+            res = _as_dict(TOOL_FUNCTIONS[name](**args))
+            out_payload: Dict[str, Any] = {
+                "content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}],
+                "isError": False,
+            }
+            if isinstance(schema_entry, dict) and schema_entry.get("outputSchema"):
+                out_payload["structuredContent"] = res
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
-                "result": {
-                    "content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}],
-                    "isError": False,
-                },
+                "result": out_payload,
             }
         except Exception as exc:
             return {

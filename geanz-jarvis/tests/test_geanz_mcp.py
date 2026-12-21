@@ -552,3 +552,35 @@ def test_server_config_resolves_writable_data_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("GEANZ_MCP_DATA_DIR", str(custom))
     assert srv_config.resolve_data_dir(base_dir=tmp_path) == custom
 
+
+def test_mcp_all_tools_expose_output_schema_and_routing_guidance():
+    import asyncio
+
+    fastmcp_tools = asyncio.run(geanz_mcp.mcp.list_tools())
+    assert len(fastmcp_tools) == 7
+    for t in fastmcp_tools:
+        out_schema = t.outputSchema or {}
+        assert out_schema.get("type") == "object", f"{t.name} missing FastMCP outputSchema"
+        props = out_schema.get("properties") or {}
+        assert props, f"{t.name} outputSchema must declare properties"
+        for prop_name, prop_spec in props.items():
+            assert prop_spec.get("description"), f"{t.name}.{prop_name} output field missing description"
+
+    listing = geanz_mcp.handle_jsonrpc({"jsonrpc": "2.0", "id": 22, "method": "tools/list"})
+    tools = listing["result"]["tools"]
+    assert len(tools) == 7
+    for t in tools:
+        assert t.get("outputSchema", {}).get("type") == "object"
+
+    resp = geanz_mcp.handle_jsonrpc(
+        {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "method": "tools/call",
+            "params": {"name": "geanz_security_check_url", "arguments": {"url": "https://api.openai.com/v1"}},
+        }
+    )
+    assert resp is not None and not resp["result"]["isError"]
+    assert resp["result"]["structuredContent"]["allowed"] is True
+
+
