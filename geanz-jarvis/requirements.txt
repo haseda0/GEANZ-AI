@@ -13,6 +13,6 @@ bm25s>=0.2.0
 sqlite-vec>=0.1.6
 av>=13.0.0
 numpy>=1.26.0
-maturin>=1.7.0
+maturin>=1.16.0
 cryptography>=44.0.0
 pytest>=8.0.0
