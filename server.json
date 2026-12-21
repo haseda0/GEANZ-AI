@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.haseda0/geanz-ai",
   "title": "GEANZ-AI MCP Server",
-  "description": "Dual-engine (Rust PyO3 + Pure-Python fallback) MCP server for SSRF URL guarding, secret redaction, Android UI XML parsing, SQLite FTS5 memory search, and TLS-pinned local/LAN device bridge control.",
+  "description": "Dual-engine Rust/Python MCP: SSRF guard, secret redactor, Android UI XML & FTS5 memory bridge.",
   "version": "7.4.0",
   "websiteUrl": "https://github.com/haseda0/GEANZ-AI",
   "repository": {

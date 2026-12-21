@@ -130,7 +130,13 @@ python run.py --lan
 
 ### 4. MCP Server (Claude Code / Cursor / Antigravity)
 
-Pasang langsung lewat `pip install .` (`geanz-mcp` CLI) atau jalankan [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) sebagai MCP server `stdio` (`FastMCP` SDK + Dual-Engine Rust/Python fallback, bisa jalan langsung tanpa build Rust terlebih dulu) untuk `7` tool (`geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, `geanz_parse_ui_tree`):
+Coba langsung dalam satu baris (Dual-Engine Rust/Python — berjalan instan tanpa harus compile Rust terlebih dulu):
+
+```bash
+uvx --from git+https://github.com/haseda0/GEANZ-AI geanz-mcp
+```
+
+Atau pasang lokal lewat `pip install .` (`geanz-mcp` CLI) maupun [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) sebagai MCP server `stdio` untuk `7` tool (`geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, `geanz_parse_ui_tree`):
 
 ```json
 {

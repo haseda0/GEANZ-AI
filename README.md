@@ -167,7 +167,13 @@ python run.py --lan
 
 ### 4. MCP Server (for Claude Code / Cursor / Antigravity)
 
-Run GEANZ directly via `pip install .` (`geanz-mcp` CLI) or [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) inside any MCP-compatible AI IDE (`FastMCP` SDK + Dual-Engine Rust/Python security parity, no Rust build required to start):
+Try instantly in one line (Dual-Engine Rust/Python security parity — runs immediately without compiling Rust first):
+
+```bash
+uvx --from git+https://github.com/haseda0/GEANZ-AI geanz-mcp
+```
+
+Or install locally via `pip install .` (`geanz-mcp` CLI) / [`geanz-jarvis/geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) inside any MCP-compatible AI IDE:
 
 ```json
 {
