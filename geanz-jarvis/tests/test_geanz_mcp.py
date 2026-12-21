@@ -445,6 +445,41 @@ def test_mcp_memory_search_is_strictly_readonly_when_fallback_db_missing(tmp_pat
     assert res["memories"] == []
     assert res["profile_facts"] == []
     assert not fake_db.exists(), "Read-only geanz_memory_search created/mutated SQLite DB file!"
+
+
+def test_mcp_readonly_site_packages_fallback_and_client_session(tmp_path, monkeypatch):
+    import asyncio
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    # Non-writable ROOT_DIR (e.g. non-root container site-packages) must fall back to writable temp/data dir
+    monkeypatch.delenv("GEANZ_MCP_DATA_DIR", raising=False)
+    monkeypatch.setattr(geanz_mcp.os, "access", lambda *_a: False)
+    db_p = geanz_mcp._fallback_db_path()
+    assert str(geanz_mcp.ROOT_DIR) not in str(db_p)
+
+    # Explicit GEANZ_MCP_DATA_DIR override must be respected
+    custom_dir = tmp_path / "custom_data"
+    monkeypatch.setenv("GEANZ_MCP_DATA_DIR", str(custom_dir))
+    assert geanz_mcp._fallback_db_path().parent == custom_dir
+
+    # Official mcp.ClientSession over stdio without Rust extension
+    async def _roundtrip():
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=[str(ROOT / "geanz_mcp.py")],
+            env={**os.environ, "JARVIS_TESTING": "1", "GEANZ_DISABLE_RUST": "1"},
+        )
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                init = await session.initialize()
+                assert init.serverInfo.name == "geanz_mcp"
+                tools = await session.list_tools()
+                assert len(tools.tools) == 7
+                call_res = await session.call_tool("geanz_security_redact", {"text": "Bearer TokSecret123456"})
+                assert "TokSecret123456" not in call_res.content[0].text
+
+    asyncio.run(_roundtrip())
     monkeypatch.setenv("GEANZ_MCP_READ_RPM", "2")
     assert not _call_tool("geanz_security_check_url", {"url": "https://api.openai.com/v1"})[0]
     assert not _call_tool("geanz_security_check_url", {"url": "https://api.openai.com/v1"})[0]
@@ -463,3 +498,38 @@ def test_mcp_memory_search_is_strictly_readonly_when_fallback_db_missing(tmp_pat
     assert res["memories"] == []
     assert res["profile_facts"] == []
     assert not fake_db.exists(), "Read-only geanz_memory_search created/mutated SQLite DB file!"
+
+
+def test_mcp_readonly_site_packages_fallback_and_client_session(tmp_path, monkeypatch):
+    import asyncio
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    # Non-writable ROOT_DIR (e.g. non-root container site-packages) must fall back to writable temp/data dir
+    monkeypatch.delenv("GEANZ_MCP_DATA_DIR", raising=False)
+    monkeypatch.setattr(geanz_mcp.os, "access", lambda *_a: False)
+    db_p = geanz_mcp._fallback_db_path()
+    assert str(geanz_mcp.ROOT_DIR) not in str(db_p)
+
+    # Explicit GEANZ_MCP_DATA_DIR override must be respected
+    custom_dir = tmp_path / "custom_data"
+    monkeypatch.setenv("GEANZ_MCP_DATA_DIR", str(custom_dir))
+    assert geanz_mcp._fallback_db_path().parent == custom_dir
+
+    # Official mcp.ClientSession over stdio without Rust extension
+    async def _roundtrip():
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=[str(ROOT / "geanz_mcp.py")],
+            env={**os.environ, "JARVIS_TESTING": "1", "GEANZ_DISABLE_RUST": "1"},
+        )
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                init = await session.initialize()
+                assert init.serverInfo.name == "geanz_mcp"
+                tools = await session.list_tools()
+                assert len(tools.tools) == 7
+                call_res = await session.call_tool("geanz_security_redact", {"text": "Bearer TokSecret123456"})
+                assert "TokSecret123456" not in call_res.content[0].text
+
+    asyncio.run(_roundtrip())

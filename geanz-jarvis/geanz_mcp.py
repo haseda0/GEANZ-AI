@@ -16,6 +16,7 @@ import math
 import os
 import sqlite3
 import sys
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -111,7 +112,14 @@ except ImportError:  # pragma: no cover
 
 def _fallback_db_path() -> Path:
     suffix = "jarvis_test.db" if os.environ.get("JARVIS_TESTING") == "1" else "jarvis.db"
-    return ROOT_DIR / "data" / suffix
+    custom_dir = os.environ.get("GEANZ_MCP_DATA_DIR", "").strip()
+    if custom_dir:
+        return Path(custom_dir).expanduser() / suffix
+    data_dir = ROOT_DIR / "data"
+    writable = os.access(data_dir if data_dir.exists() else ROOT_DIR, os.W_OK)
+    if writable:
+        return data_dir / suffix
+    return Path(tempfile.gettempdir()) / "geanz_mcp_data" / suffix
 
 
 @contextmanager

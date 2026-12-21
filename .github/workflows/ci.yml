@@ -63,6 +63,33 @@ jobs:
         run: |
           source .ci_venv/bin/activate
           python -m pytest geanz-jarvis/tests/test_security_and_sync.py geanz-jarvis/tests/test_memory_and_upgrade.py geanz-jarvis/tests/test_system_hardening.py geanz-jarvis/tests/test_geanz_mcp.py -v
+      - name: Isolated Pure-Python MCP ClientSession smoke test (no Rust)
+        env:
+          JARVIS_TESTING: "1"
+        run: |
+          python -m venv .mcp_clean_venv
+          source .mcp_clean_venv/bin/activate
+          pip install --upgrade pip
+          pip install .
+          python - <<'EOF'
+          import asyncio, shutil
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+
+          async def main():
+              cmd = shutil.which("geanz-mcp")
+              assert cmd, "geanz-mcp entrypoint missing after pip install ."
+              async with stdio_client(StdioServerParameters(command=cmd, args=[], env={"JARVIS_TESTING": "1", "GEANZ_DISABLE_RUST": "1"})) as (r, w):
+                  async with ClientSession(r, w) as s:
+                      init = await s.initialize()
+                      assert init.serverInfo.name == "geanz_mcp"
+                      tools = await s.list_tools()
+                      assert len(tools.tools) == 7
+                      out = await s.call_tool("geanz_security_check_url", {"url": "https://169.254.169.254/latest"})
+                      assert '"allowed": false' in out.content[0].text.lower()
+
+          asyncio.run(main())
+          EOF
 
   windows-overdrive:
     name: Windows Overdrive Governor (Test & Clippy)

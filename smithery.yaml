@@ -1,0 +1,22 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      GEANZ_BRIDGE_URL:
+        type: string
+        description: Optional GEANZ Desktop/Android bridge URL (default http://127.0.0.1:8787)
+      GEANZ_MCP_READ_ONLY:
+        type: string
+        description: Set to '1' to lock mutating tools and run strictly read-only
+  commandFunction: |-
+    (config) => ({
+      command: 'uvx',
+      args: ['--from', 'git+https://github.com/haseda0/GEANZ-AI', 'geanz-mcp'],
+      env: {
+        ...(config.GEANZ_BRIDGE_URL ? { GEANZ_BRIDGE_URL: config.GEANZ_BRIDGE_URL } : {}),
+        ...(config.GEANZ_MCP_READ_ONLY ? { GEANZ_MCP_READ_ONLY: config.GEANZ_MCP_READ_ONLY } : {})
+      }
+    })
