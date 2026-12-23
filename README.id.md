@@ -16,6 +16,8 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/haseda0/geanz-ai)](https://m8ven.ai/mcp/haseda0/geanz-ai?s=readme)
 [![GEANZ-AI MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/haseda0/GEANZ-AI/badges/score.svg)](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-haseda0-geanz-ai-3825e529/badge.svg)](https://www.tensorblock.co/mcp/servers/github-haseda0-geanz-ai-3825e529)
+
 <p>
   <strong>Agen AI Android otonom berlatensi rendah &amp; Neural Bridge Desktop terenkripsi — ditenagai inti Rust bersama (JNI + PyO3) untuk visi cepat, memori persisten, dan keamanan berlapis.</strong>
 </p>
