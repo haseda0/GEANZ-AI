@@ -179,6 +179,8 @@ def test_mcp_fastmcp_sdk_bindings_and_annotations():
         assert ann is not None, f"{name} missing FastMCP ToolAnnotations"
         for hint in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
             assert isinstance(getattr(ann, hint), bool), f"{name}.{hint} must be bool"
+    assert by_name["geanz_send_device_command"].annotations.readOnlyHint is False
+    assert by_name["geanz_send_device_command"].annotations.destructiveHint is True
 
 
 def test_mcp_bridge_url_guard_and_single_conn_tls_pinning(tmp_path, monkeypatch):
@@ -276,10 +278,15 @@ def test_mcp_bridge_url_guard_and_single_conn_tls_pinning(tmp_path, monkeypatch)
 
 
 def test_mcp_zero_leak_memory_bridge_and_error_redaction(monkeypatch):
+    import base64
     from server.storage import add_memory, set_profile_fact
 
+    jwt_hdr = base64.urlsafe_b64encode(b'{"alg":"HS256"}').decode("ascii").rstrip("=")
+    jwt_fixture_one = f"{jwt_hdr}.secretpayload.sig123456"
+    jwt_fixture_two = f"{jwt_hdr}.abc123.xyz987"
+
     add_memory("Catatan rahasia sk-proj-SecretMemory987654321 & OTP 882194", tags="test")
-    set_profile_fact("api_note", "Bearer eyJhbGciOiJIUzI1NiJ9.secretpayload.sig123456")
+    set_profile_fact("api_note", f"Bearer {jwt_fixture_one}")
 
     err, found = _call_tool("geanz_memory_search", {"query": "SecretMemory", "limit": 10})
     assert not err
@@ -299,7 +306,7 @@ def test_mcp_zero_leak_memory_bridge_and_error_redaction(monkeypatch):
         "geanz_security_redact",
         {
             "text": (
-                "Bearer supersecret_bearer_token_12345 jwt eyJhbGciOiJIUzI1NiJ9.abc123.xyz987 "
+                f"Bearer supersecret_bearer_token_12345 jwt {jwt_fixture_two} "
                 "https://admin:hunter222@api.geanz.test/v1 github_pat_11ABCDEFGH1234567890"
             )
         },

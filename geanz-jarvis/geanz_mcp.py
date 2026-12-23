@@ -432,7 +432,7 @@ def geanz_bridge_status(
     annotations=ToolAnnotations(
         title="Send GEANZ Device Command",
         readOnlyHint=False,
-        destructiveHint=False,
+        destructiveHint=True,
         idempotentHint=False,
         openWorldHint=True,
     ),
