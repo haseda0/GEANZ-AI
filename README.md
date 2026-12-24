@@ -17,6 +17,7 @@
 [![GEANZ-AI MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/haseda0/GEANZ-AI/badges/score.svg)](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-haseda0-geanz-ai-3825e529/badge.svg)](https://www.tensorblock.co/mcp/servers/github-haseda0-geanz-ai-3825e529)
 [![GEANZ-AI MCP on mcprush](https://mcprush.com/badge/geanz-ai-mcp/score.svg)](https://mcprush.com/to/geanz-ai-mcp?ref=badge)
+[![MCP Badge](https://lobehub.com/badge/mcp/haseda0-geanz-ai)](https://lobehub.com/mcp/haseda0-geanz-ai)
 
 <p>
   <strong>An autonomous, low-latency, on-device Android AI agent &amp; encrypted Desktop Neural Bridge — powered by a shared Rust core for computer vision, persistent memory, and zero-trust security.</strong>

@@ -31,7 +31,10 @@ def test_mcp_handshake_and_tool_catalog():
         {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}
     )
     assert init["result"]["serverInfo"]["name"] == "geanz_mcp"
+    assert init["result"]["serverInfo"]["version"] == "7.4.1"
     assert "tools" in init["result"]["capabilities"]
+    assert "resources" in init["result"]["capabilities"]
+    assert "prompts" in init["result"]["capabilities"]
 
     notif = geanz_mcp.handle_jsonrpc({"jsonrpc": "2.0", "method": "notifications/initialized"})
     assert notif is None
@@ -486,6 +489,14 @@ def test_mcp_readonly_site_packages_fallback_and_client_session(tmp_path, monkey
                 assert len(tools.tools) == 7
                 call_res = await session.call_tool("geanz_security_redact", {"text": "Bearer TokSecret123456"})
                 assert "TokSecret123456" not in call_res.content[0].text
+                resources = await session.list_resources()
+                assert len(resources.resources) == 2
+                res_read = await session.read_resource("geanz://server/capabilities")
+                assert '"version": "7.4.1"' in res_read.contents[0].text
+                prompts = await session.list_prompts()
+                assert len(prompts.prompts) == 2
+                prm = await session.get_prompt("geanz_android_bridge_workflow", {"task_goal": "cek baterai"})
+                assert "geanz_bridge_status" in prm.messages[0].content.text
 
     asyncio.run(_roundtrip())
     monkeypatch.setenv("GEANZ_MCP_READ_RPM", "2")
@@ -494,53 +505,6 @@ def test_mcp_readonly_site_packages_fallback_and_client_session(tmp_path, monkey
     err3, rl_msg = _call_tool("geanz_security_check_url", {"url": "https://api.openai.com/v1"})
     assert err3 and "rate limit" in rl_msg.lower()
     geanz_mcp.reset_rate_limits()
-
-
-def test_mcp_memory_search_is_strictly_readonly_when_fallback_db_missing(tmp_path, monkeypatch):
-    # Even when server.storage is bypassed and no DB exists yet, geanz_memory_search must NOT create/mutate SQLite files.
-    fake_db = tmp_path / "nonexistent_jarvis.db"
-    monkeypatch.setattr(geanz_mcp, "_HAS_SERVER_STORAGE", False)
-    monkeypatch.setattr(geanz_mcp, "_fallback_db_path", lambda: fake_db)
-    err, res = _call_tool("geanz_memory_search", {"query": "anything", "limit": 5})
-    assert not err
-    assert res["memories"] == []
-    assert res["profile_facts"] == []
-    assert not fake_db.exists(), "Read-only geanz_memory_search created/mutated SQLite DB file!"
-
-
-def test_mcp_readonly_site_packages_fallback_and_client_session(tmp_path, monkeypatch):
-    import asyncio
-    from mcp import ClientSession, StdioServerParameters
-    from mcp.client.stdio import stdio_client
-
-    # Non-writable ROOT_DIR (e.g. non-root container site-packages) must fall back to writable temp/data dir
-    monkeypatch.delenv("GEANZ_MCP_DATA_DIR", raising=False)
-    monkeypatch.setattr(geanz_mcp.os, "access", lambda *_a: False)
-    db_p = geanz_mcp._fallback_db_path()
-    assert str(geanz_mcp.ROOT_DIR) not in str(db_p)
-
-    # Explicit GEANZ_MCP_DATA_DIR override must be respected
-    custom_dir = tmp_path / "custom_data"
-    monkeypatch.setenv("GEANZ_MCP_DATA_DIR", str(custom_dir))
-    assert geanz_mcp._fallback_db_path().parent == custom_dir
-
-    # Official mcp.ClientSession over stdio without Rust extension
-    async def _roundtrip():
-        params = StdioServerParameters(
-            command=sys.executable,
-            args=[str(ROOT / "geanz_mcp.py")],
-            env={**os.environ, "JARVIS_TESTING": "1", "GEANZ_DISABLE_RUST": "1"},
-        )
-        async with stdio_client(params) as (read, write):
-            async with ClientSession(read, write) as session:
-                init = await session.initialize()
-                assert init.serverInfo.name == "geanz_mcp"
-                tools = await session.list_tools()
-                assert len(tools.tools) == 7
-                call_res = await session.call_tool("geanz_security_redact", {"text": "Bearer TokSecret123456"})
-                assert "TokSecret123456" not in call_res.content[0].text
-
-    asyncio.run(_roundtrip())
 
 
 def test_server_config_resolves_writable_data_dir(tmp_path, monkeypatch):
@@ -590,5 +554,63 @@ def test_mcp_all_tools_expose_output_schema_and_routing_guidance():
     )
     assert resp is not None and not resp["result"]["isError"]
     assert resp["result"]["structuredContent"]["allowed"] is True
+
+
+def test_mcp_resources_and_prompts_validation():
+    import asyncio
+
+    fastmcp_res = asyncio.run(geanz_mcp.mcp.list_resources())
+    assert len(fastmcp_res) == 2
+    fastmcp_prm = asyncio.run(geanz_mcp.mcp.list_prompts())
+    assert len(fastmcp_prm) == 2
+
+    res_list = geanz_mcp.handle_jsonrpc({"jsonrpc": "2.0", "id": 30, "method": "resources/list"})
+    uris = {r["uri"] for r in res_list["result"]["resources"]}
+    assert {"geanz://server/capabilities", "geanz://security/policy"}.issubset(uris)
+
+    cap = geanz_mcp.handle_jsonrpc(
+        {"jsonrpc": "2.0", "id": 31, "method": "resources/read", "params": {"uri": "geanz://server/capabilities"}}
+    )
+    assert cap["result"]["contents"][0]["mimeType"] == "application/json"
+    assert '"7.4.1"' in cap["result"]["contents"][0]["text"]
+
+    pol = geanz_mcp.handle_jsonrpc(
+        {"jsonrpc": "2.0", "id": 32, "method": "resources/read", "params": {"uri": "geanz://security/policy"}}
+    )
+    assert "GEANZ_MCP_READ_ONLY" in pol["result"]["contents"][0]["text"]
+
+    bad_res = geanz_mcp.handle_jsonrpc(
+        {"jsonrpc": "2.0", "id": 33, "method": "resources/read", "params": {"uri": "file:///etc/passwd"}}
+    )
+    assert bad_res["error"]["code"] == -32602
+
+    prm_list = geanz_mcp.handle_jsonrpc({"jsonrpc": "2.0", "id": 34, "method": "prompts/list"})
+    pnames = {p["name"] for p in prm_list["result"]["prompts"]}
+    assert {"geanz_security_audit_workflow", "geanz_android_bridge_workflow"}.issubset(pnames)
+
+    audit = geanz_mcp.handle_jsonrpc(
+        {
+            "jsonrpc": "2.0",
+            "id": 35,
+            "method": "prompts/get",
+            "params": {
+                "name": "geanz_security_audit_workflow",
+                "arguments": {"target_url": "https://user:secretpass@example.com/hook", "sample_text": "tok=abc"},
+            },
+        }
+    )
+    audit_txt = audit["result"]["messages"][0]["content"]["text"]
+    assert "secretpass" not in audit_txt
+    assert "geanz_security_check_url" in audit_txt
+
+    missing_req = geanz_mcp.handle_jsonrpc(
+        {"jsonrpc": "2.0", "id": 36, "method": "prompts/get", "params": {"name": "geanz_android_bridge_workflow", "arguments": {}}}
+    )
+    assert missing_req["error"]["code"] == -32602
+
+    bad_kw = geanz_mcp.handle_jsonrpc(
+        {"jsonrpc": "2.0", "id": 37, "method": "prompts/get", "params": {"name": "geanz_android_bridge_workflow", "arguments": {"task_goal": "ok", "evil": "x"}}}
+    )
+    assert bad_kw["error"]["code"] == -32602
 
 

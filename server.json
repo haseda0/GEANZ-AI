@@ -3,7 +3,7 @@
   "name": "io.github.haseda0/geanz-ai",
   "title": "GEANZ-AI MCP Server",
   "description": "Dual-engine Rust/Python MCP: SSRF guard, secret redactor, Android UI XML & FTS5 memory bridge.",
-  "version": "7.4.0",
+  "version": "7.4.1",
   "websiteUrl": "https://github.com/haseda0/GEANZ-AI",
   "repository": {
     "source": "github",

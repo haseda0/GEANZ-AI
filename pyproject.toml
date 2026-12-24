@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geanz-mcp"
-version = "7.4.0"
+version = "7.4.1"
 description = "GEANZ-AI MCP Server: Dual-engine (Rust PyO3 + Pure-Python fallback) SSRF URL guard, secret redaction, Android UI XML parser, SQLite FTS5 memory, and pinned LAN bridge."
 readme = "README.md"
 license = { file = "LICENSE" }

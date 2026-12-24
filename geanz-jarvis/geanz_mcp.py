@@ -76,6 +76,18 @@ except ImportError:  # pragma: no cover - lightweight compatibility shim if SDK 
 
             return _dec
 
+        def resource(self, uri: str, **kwargs: Any) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+            def _dec(fn: Callable[..., Any]) -> Callable[..., Any]:
+                return fn
+
+            return _dec
+
+        def prompt(self, **kwargs: Any) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+            def _dec(fn: Callable[..., Any]) -> Callable[..., Any]:
+                return fn
+
+            return _dec
+
         def run(self, transport: str = "stdio", **kwargs: Any) -> None:
             serve_stdio()
 
@@ -232,7 +244,7 @@ def _store_list_profile_facts(limit: int = 10) -> List[Dict[str, Any]]:
 
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "geanz_mcp", "version": "7.4.0"}
+SERVER_INFO = {"name": "geanz_mcp", "version": "7.4.1"}
 _RATE_LIMITER = SlidingWindowRateLimiter(window_sec=60.0)
 
 
@@ -737,6 +749,139 @@ TOOL_FUNCTIONS: Dict[str, Callable[..., Any]] = {
 }
 
 
+def resource_server_capabilities() -> str:
+    """Returns read-only JSON metadata describing GEANZ-AI MCP tools, transports, and env flags."""
+    payload = {
+        "name": SERVER_INFO["name"],
+        "version": SERVER_INFO["version"],
+        "quickstart": "uvx --from git+https://github.com/haseda0/GEANZ-AI geanz-mcp",
+        "transports": ["stdio", "streamable-http"],
+        "tools": list(TOOL_FUNCTIONS.keys()),
+        "optional_env": [
+            "GEANZ_MCP_READ_ONLY",
+            "GEANZ_BRIDGE_URL",
+            "GEANZ_BRIDGE_TLS_PIN",
+            "GEANZ_BRIDGE_PIN",
+            "GEANZ_MCP_AUTH_TOKEN",
+            "GEANZ_MCP_DATA_DIR",
+            "GEANZ_DISABLE_RUST",
+        ],
+    }
+    return json.dumps(payload, indent=2)
+
+
+def resource_security_policy() -> str:
+    """Returns concise Markdown summarizing GEANZ-AI security and privacy guarantees."""
+    return (
+        "# GEANZ-AI MCP Security & Privacy Policy\n\n"
+        "- **SSRF & DNS-Rebinding Guard (`geanz_security_check_url`)**: Enforces HTTPS and rejects loopback, "
+        "RFC1918, CGNAT (`100.64.0.0/10`), link-local/cloud metadata (`169.254.169.254`), and IPv6-mapped addresses.\n"
+        "- **Zero-Leak Redaction (`geanz_security_redact`)**: Masks API keys, JWTs, Bearer headers, URL credentials, "
+        "and contextual OTP/PIN strings across tool replies and memory queries.\n"
+        "- **Privacy-Safe Android XML (`geanz_parse_ui_tree`)**: Drops `password=\"true\"` nodes before returning trees.\n"
+        "- **Single-Connection TLS Pinning (`geanz_bridge_status` / `geanz_send_device_command`)**: Non-loopback "
+        "`https://` bridges require `GEANZ_BRIDGE_TLS_PIN` verified during the TLS handshake and `GEANZ_BRIDGE_PIN`.\n"
+        "- **Strict Read-Only Mode**: Set `GEANZ_MCP_READ_ONLY=1` to lock out state-changing tools.\n"
+    )
+
+
+def prompt_security_audit_workflow(target_url: str = "", sample_text: str = "") -> str:
+    """Builds a structured prompt instructing an assistant to verify URLs and scrub secrets safely."""
+    safe_url = strip_url_credentials(str(target_url or "").strip()) if str(target_url or "").strip() else "(none provided)"
+    has_text = "yes" if str(sample_text or "").strip() else "no"
+    return (
+        "Run a read-only GEANZ-AI security triage pass:\n"
+        f"1. If a URL is supplied ({safe_url}), validate it with `geanz_security_check_url` before fetching.\n"
+        f"2. If log or message text is supplied (provided: {has_text}), call `geanz_security_redact` on the raw text "
+        "before storing or quoting any excerpts.\n"
+        "3. Query `geanz_memory_search` if prior redacted context is needed; never persist raw secrets."
+    )
+
+
+def prompt_android_bridge_workflow(task_goal: str, mode: Literal["auto", "super", "godmode", "jarvis", "ufo"] = "auto") -> str:
+    """Builds a safe multi-step workflow prompt for GEANZ Android/Desktop bridge automation."""
+    clean_goal = redact_text_strict(str(task_goal or "").strip(), rust_mod=_active_rust())
+    clean_mode = str(mode or "auto").strip().lower()
+    if clean_mode not in {"auto", "super", "godmode", "jarvis", "ufo"}:
+        clean_mode = "auto"
+    return (
+        f"Execute GEANZ bridge goal cleanly: {clean_goal}\n"
+        "1. Preflight reachability and TLS pinning with `geanz_bridge_status`.\n"
+        "2. If local UI XML is already available, parse it offline with `geanz_parse_ui_tree` first.\n"
+        f"3. If live device execution is required and allowed, call `geanz_send_device_command` with mode='{clean_mode}'."
+    )
+
+
+RESOURCE_SPECS: List[Dict[str, Any]] = [
+    {
+        "uri": "geanz://server/capabilities",
+        "name": "server_capabilities",
+        "description": "Read-only JSON descriptor of GEANZ-AI MCP tools, transports, and environment flags.",
+        "mimeType": "application/json",
+        "fn": resource_server_capabilities,
+    },
+    {
+        "uri": "geanz://security/policy",
+        "name": "security_policy",
+        "description": "Markdown summary of GEANZ-AI SSRF, redaction, TLS pinning, and read-only guarantees.",
+        "mimeType": "text/markdown",
+        "fn": resource_security_policy,
+    },
+]
+
+PROMPT_SPECS: List[Dict[str, Any]] = [
+    {
+        "name": "geanz_security_audit_workflow",
+        "description": "Structured security triage workflow for SSRF URL validation and secret redaction.",
+        "arguments": [
+            {"name": "target_url", "description": "Optional URL to validate for SSRF safety.", "required": False},
+            {"name": "sample_text", "description": "Optional flag/text indicator for redaction.", "required": False},
+        ],
+        "fn": prompt_security_audit_workflow,
+    },
+    {
+        "name": "geanz_android_bridge_workflow",
+        "description": "Safe preflight, offline UI XML parsing, and device-bridge execution workflow.",
+        "arguments": [
+            {"name": "task_goal", "description": "Target Android/Desktop task description.", "required": True},
+            {"name": "mode", "description": "Optional planner mode: auto, jarvis, super, godmode, or ufo.", "required": False},
+        ],
+        "fn": prompt_android_bridge_workflow,
+    },
+]
+
+RESOURCE_HANDLERS: Dict[str, Dict[str, Any]] = {spec["uri"]: spec for spec in RESOURCE_SPECS}
+PROMPT_HANDLERS: Dict[str, Dict[str, Any]] = {spec["name"]: spec for spec in PROMPT_SPECS}
+
+RESOURCES: List[Dict[str, Any]] = [
+    {k: v for k, v in spec.items() if k != "fn"}
+    for spec in RESOURCE_SPECS
+]
+PROMPTS: List[Dict[str, Any]] = [
+    {k: v for k, v in spec.items() if k != "fn"}
+    for spec in PROMPT_SPECS
+]
+
+
+def _register_resources_and_prompts(target_mcp: FastMCP) -> None:
+    """Registers static security resources and workflow prompts onto a FastMCP instance."""
+    for spec in RESOURCE_SPECS:
+        target_mcp.resource(
+            spec["uri"],
+            name=spec["name"],
+            description=spec["description"],
+            mime_type=spec["mimeType"],
+        )(spec["fn"])
+    for spec in PROMPT_SPECS:
+        target_mcp.prompt(
+            name=spec["name"],
+            description=spec["description"],
+        )(spec["fn"])
+
+
+_register_resources_and_prompts(mcp)
+
+
 def _build_tools_metadata() -> List[Dict[str, Any]]:
     """Derives JSON-RPC `tools/list` descriptors directly from FastMCP tool definitions."""
     tool_mgr = getattr(mcp, "_tool_manager", None)
@@ -782,7 +927,11 @@ def handle_jsonrpc(req: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             "id": req_id,
             "result": {
                 "protocolVersion": client_ver if client_ver.startswith("202") else PROTOCOL_VERSION,
-                "capabilities": {"tools": {"listChanged": False}},
+                "capabilities": {
+                    "tools": {"listChanged": False},
+                    "resources": {"subscribe": False, "listChanged": False},
+                    "prompts": {"listChanged": False},
+                },
                 "serverInfo": SERVER_INFO,
             },
         }
@@ -792,6 +941,65 @@ def handle_jsonrpc(req: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
+
+    if method == "resources/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"resources": RESOURCES}}
+
+    if method == "resources/read":
+        uri = params.get("uri")
+        spec = RESOURCE_HANDLERS.get(uri) if isinstance(uri, str) else None
+        if spec is None:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": f"Unknown resource: {uri}"}}
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "contents": [
+                    {
+                        "uri": spec["uri"],
+                        "mimeType": spec["mimeType"],
+                        "text": spec["fn"](),
+                    }
+                ]
+            },
+        }
+
+    if method == "prompts/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": PROMPTS}}
+
+    if method == "prompts/get":
+        name = params.get("name")
+        spec = PROMPT_HANDLERS.get(name) if isinstance(name, str) else None
+        if spec is None:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": f"Unknown prompt: {name}"}}
+        args = params.get("arguments") or {}
+        if not isinstance(args, dict):
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": "Prompt arguments must be an object."}}
+        allowed_keys = {a["name"] for a in spec["arguments"]}
+        unknown_keys = set(args.keys()) - allowed_keys
+        if unknown_keys:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32602, "message": f"Unexpected prompt argument(s): {', '.join(sorted(unknown_keys))}"},
+            }
+        missing = [a["name"] for a in spec["arguments"] if a.get("required") and not str(args.get(a["name"], "")).strip()]
+        if missing:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32602, "message": f"Missing required prompt argument(s): {', '.join(missing)}"},
+            }
+        clean_kwargs = {k: str(v) for k, v in args.items() if v is not None}
+        prompt_text = spec["fn"](**clean_kwargs)
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "description": spec["description"],
+                "messages": [{"role": "user", "content": {"type": "text", "text": prompt_text}}],
+            },
+        }
 
     if method == "tools/call":
         name = params.get("name")
@@ -935,6 +1143,7 @@ def _create_authenticated_http_server() -> FastMCP:
             description=(t_obj.description if t_obj else ""),
             annotations=(t_obj.annotations if t_obj else None),
         )(fn)
+    _register_resources_and_prompts(http_mcp)
     return http_mcp
 
 
