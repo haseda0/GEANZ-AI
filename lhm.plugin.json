@@ -1,0 +1,687 @@
+{
+  "identifier": "haseda0-geanz-ai",
+  "name": "GEANZ AI",
+  "version": "7.4.1",
+  "author": "haseda0",
+  "authorUrl": "https://github.com/haseda0",
+  "category": "developer",
+  "description": "Dual-engine Rust/Python MCP server with 7 tools for SSRF URL validation, secret redaction, Android UI XML parsing, SQLite FTS5 memory, and pinned LAN device control.",
+  "homepage": "https://github.com/haseda0/GEANZ-AI",
+  "icon": "https://raw.githubusercontent.com/haseda0/GEANZ-AI/main/assets/geanz-icon.png",
+  "tags": [
+    "mcp",
+    "security",
+    "ssrf",
+    "redaction",
+    "android",
+    "rust",
+    "memory",
+    "geanz"
+  ],
+  "cloudEndpoint": null,
+  "artifacts": {},
+  "deploymentOptions": [
+    {
+      "installationMethod": "python",
+      "description": "Zero-compile stdio execution via uv (uses geanz_core Rust core when built, Pure-Python parity fallback otherwise).",
+      "isRecommended": true,
+      "installationDetails": {
+        "gitRepo": "https://github.com/haseda0/GEANZ-AI",
+        "runCommandExample": "uvx --from git+https://github.com/haseda0/GEANZ-AI geanz-mcp"
+      },
+      "connection": {
+        "type": "stdio",
+        "command": "uvx",
+        "args": [
+          "--from",
+          "git+https://github.com/haseda0/GEANZ-AI",
+          "geanz-mcp"
+        ],
+        "configSchema": {
+          "type": "object",
+          "properties": {
+            "GEANZ_MCP_READ_ONLY": {
+              "type": "string",
+              "description": "Optional. Set to 1 to lock out state-changing tools."
+            },
+            "GEANZ_BRIDGE_URL": {
+              "type": "string",
+              "description": "Optional GEANZ Desktop or Android Neural Bridge URL."
+            }
+          },
+          "required": []
+        }
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "geanz_bridge_status",
+      "description": "Read-only health check against the GEANZ Desktop/Android bridge via GET /api/ping. Use before geanz_send_device_command to verify connectivity and TLS pinning, or to inspect bridge config without running actions (use geanz_parse_ui_tree instead for offline XML parsing). Returns reachable (bool), sanitized bridge_url, HTTP status_code/payload, or redacted error and hint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeout_sec": {
+            "default": 4,
+            "description": "HTTP request timeout in seconds (0.5-30.0, default 4.0) for /api/ping.",
+            "maximum": 30,
+            "minimum": 0.5,
+            "title": "Timeout Sec",
+            "type": "number"
+          }
+        },
+        "title": "geanz_bridge_statusArguments",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reachable": {
+            "description": "True when /api/ping responded with HTTP 200.",
+            "title": "Reachable",
+            "type": "boolean"
+          },
+          "bridge_url": {
+            "description": "Sanitized configured bridge URL with any credentials removed.",
+            "title": "Bridge Url",
+            "type": "string"
+          },
+          "status_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "HTTP status code returned by /api/ping when reachable.",
+            "title": "Status Code"
+          },
+          "payload": {
+            "default": null,
+            "description": "Parsed JSON or truncated text payload from /api/ping.",
+            "title": "Payload"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Redacted error message when connection or TLS check fails.",
+            "title": "Error"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Actionable step to start or configure the bridge when offline.",
+            "title": "Hint"
+          }
+        },
+        "required": [
+          "reachable",
+          "bridge_url"
+        ],
+        "title": "BridgeStatusOutput"
+      },
+      "annotations": {
+        "title": "GEANZ Bridge Status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "geanz_send_device_command",
+      "description": "Execute a natural-language task or automation command on the live GEANZ Desktop/Android bridge via POST /api/command (secrets redacted in replies). Preflight with geanz_bridge_status first if reachability is unknown; use geanz_parse_ui_tree for offline Android XML parsing, or geanz_memory_search for saved facts. Execution modes: 'auto' (automatic router, default), 'jarvis' (fast single-turn assistant), 'super' (deep multi-step planner), 'godmode' (multi-agent council), 'ufo' (desktop UI automation). Raises PermissionError if GEANZ_MCP_READ_ONLY=1 or if GEANZ_BRIDGE_PIN is unset on non-loopback bridges. Returns ok, redacted reply, tool, engine, and optional plan steps.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "description": "Natural-language instruction or task for GEANZ (1-2000 chars, e.g. 'check CPU usage' or 'open browser').",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Command",
+            "type": "string"
+          },
+          "mode": {
+            "default": "auto",
+            "description": "Bridge planner mode: 'auto' (recommended router), 'jarvis' (fast assistant), 'super' (multi-step reasoning), 'godmode' (council), or 'ufo' (GUI control).",
+            "enum": [
+              "auto",
+              "super",
+              "godmode",
+              "jarvis",
+              "ufo"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "with_voice": {
+            "default": false,
+            "description": "Set true to also play spoken TTS output on the bridge device; false (default) returns text only.",
+            "title": "With Voice",
+            "type": "boolean"
+          },
+          "timeout_sec": {
+            "default": 15,
+            "description": "HTTP request timeout in seconds (1.0-120.0, default 15.0) for bridge command completion.",
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Timeout Sec",
+            "type": "number"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "title": "geanz_send_device_commandArguments",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Whether the bridge accepted and completed the command.",
+            "title": "Ok"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Secret-redacted natural-language reply from the bridge.",
+            "title": "Reply"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Primary internal action handler selected by the bridge.",
+            "title": "Tool"
+          },
+          "engine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Execution source descriptor reported by the bridge.",
+            "title": "Engine"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional executed multi-step plan details.",
+            "title": "Plan"
+          }
+        },
+        "additionalProperties": true,
+        "title": "DeviceCommandOutput"
+      },
+      "annotations": {
+        "title": "Send GEANZ Device Command",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "geanz_memory_search",
+      "description": "Read-only query across GEANZ's local SQLite FTS5 memories and structured user profile facts (credentials redacted on output). Use this to recall prior context without modifying storage; choose geanz_memory_extract_facts instead to parse or persist new facts from user text. Returns query, matching memories list, and profile_facts list (empty lists when no SQLite store exists yet).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "default": "",
+            "description": "FTS5 search keywords (0-256 chars, e.g. 'Rust laptop'); leave empty '' to return recent memories.",
+            "maxLength": 256,
+            "title": "Query",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Maximum memory rows and profile facts to return (1-50, default 10).",
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "geanz_memory_searchArguments",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Normalized FTS5 query string (empty when listing recent entries).",
+            "title": "Query",
+            "type": "string"
+          },
+          "memories": {
+            "description": "Matching SQLite memory rows with credentials redacted.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Memories",
+            "type": "array"
+          },
+          "profile_facts": {
+            "description": "Stored non-sensitive user profile facts.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Profile Facts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "memories",
+          "profile_facts"
+        ],
+        "title": "MemorySearchOutput"
+      },
+      "annotations": {
+        "title": "Search GEANZ Memory",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "geanz_memory_extract_facts",
+      "description": "Deterministically parse non-sensitive user identity and preference attributes (user_name, favorite_game, hobby, occupation, city) from text with zero LLM calls, filtering out tokens and secrets. Use this instead of geanz_memory_search when ingesting new user text, or use geanz_security_redact when you only need credential scrubbing. Defaults to save=false (read-only preview); set save=true to persist redacted summaries into SQLite (blocked with PermissionError if GEANZ_MCP_READ_ONLY=1). Returns facts ([{key, value, importance, summary}]), count, saved flag, and saved_ids.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "Natural-language user sentence to parse (1-8000 chars, e.g. 'My name is Haseda, I live in Jakarta'). Secrets are skipped.",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "save": {
+            "default": false,
+            "description": "Default false returns preview only without writing to disk; set true to persist redacted summaries to SQLite memory.",
+            "title": "Save",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "geanz_memory_extract_factsArguments",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "facts": {
+            "description": "Extracted non-sensitive facts after secret filtering.",
+            "items": {
+              "$ref": "#/$defs/ExtractedFactItem"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "count": {
+            "description": "Total number of safe facts extracted.",
+            "title": "Count",
+            "type": "integer"
+          },
+          "saved": {
+            "description": "True if extracted summaries were written to SQLite storage.",
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "saved_ids": {
+            "description": "SQLite row IDs inserted when saved=true; empty otherwise.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Saved Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "facts",
+          "count",
+          "saved",
+          "saved_ids"
+        ],
+        "$defs": {
+          "ExtractedFactItem": {
+            "properties": {
+              "key": {
+                "description": "Normalized attribute key such as user_name, favorite_game, occupation, or city.",
+                "title": "Key",
+                "type": "string"
+              },
+              "value": {
+                "description": "Extracted non-sensitive attribute value.",
+                "title": "Value",
+                "type": "string"
+              },
+              "importance": {
+                "description": "Deterministic priority weight (higher means core identity vs preference).",
+                "title": "Importance",
+                "type": "integer"
+              },
+              "summary": {
+                "description": "Redacted single-line summary ready for persistent memory storage.",
+                "title": "Summary",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value",
+              "importance",
+              "summary"
+            ],
+            "title": "ExtractedFactItem",
+            "type": "object"
+          }
+        },
+        "title": "ExtractFactsOutput"
+      },
+      "annotations": {
+        "title": "Extract User Facts (Deterministic)",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "geanz_security_check_url",
+      "description": "Read-only SSRF and DNS-rebinding validator for candidate outbound URLs (blocks non-HTTPS, localhost, RFC1918, metadata 169.254.0.0/16, CGNAT 100.64.0.0/10, and IPv6-mapped IPv4). Call this before fetching remote URLs; use geanz_security_redact instead to mask credentials in text, or geanz_bridge_status to check the local bridge. Returns sanitized url, allowed boolean (treat false as unsafe/blocked), and policy detail.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "Candidate outbound HTTPS URL to validate (1-2048 chars, e.g. 'https://api.openai.com/v1').",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "geanz_security_check_urlArguments",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "Normalized candidate URL with embedded credentials stripped.",
+            "title": "Url",
+            "type": "string"
+          },
+          "allowed": {
+            "description": "True only when HTTPS and all resolved IPs are public non-reserved targets.",
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "detail": {
+            "description": "Policy verdict explaining pass or specific SSRF/DNS-rebinding violation.",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "allowed",
+          "detail"
+        ],
+        "title": "CheckUrlOutput"
+      },
+      "annotations": {
+        "title": "SSRF URL Guard",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "geanz_security_redact",
+      "description": "Read-only text sanitizer that masks OTP codes, PINs, API keys, JWTs, Bearer headers, and embedded URL credentials. Choose this over geanz_security_check_url (SSRF URL check) or geanz_memory_extract_facts (preference extraction) when scrubbing logs, prompts, or replies. Returns redacted_text and changed (bool indicating whether any secret was masked).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "Text to inspect and mask credentials from (0-32000 chars, e.g. logs or headers with Bearer tokens).",
+            "maxLength": 32000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "geanz_security_redactArguments",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "redacted_text": {
+            "description": "Input text with OTPs, PINs, API keys, JWTs, Bearer tokens, and URL credentials masked.",
+            "title": "Redacted Text",
+            "type": "string"
+          },
+          "changed": {
+            "description": "True when one or more sensitive values were detected and replaced.",
+            "title": "Changed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "redacted_text",
+          "changed"
+        ],
+        "title": "RedactTextOutput"
+      },
+      "annotations": {
+        "title": "Redact Sensitive Text",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "geanz_parse_ui_tree",
+      "description": "Read-only offline parser for Android uiautomator XML dumps: strips password='true' nodes, preserves literal '>' inside attributes, and optionally resolves target tap center [x, y]. Use this instead of geanz_send_device_command when you already hold UI XML locally and need privacy-safe layout extraction or tap coordinates. Returns active_package, node_count, compact_tree string, and matched_center ([x, y] or null).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "xml": {
+            "description": "Raw Android uiautomator XML hierarchy dump (1-512000 chars, e.g. '<hierarchy><node .../></hierarchy>').",
+            "maxLength": 512000,
+            "minLength": 1,
+            "title": "Xml",
+            "type": "string"
+          },
+          "query": {
+            "default": "",
+            "description": "Optional text or content-desc substring (0-256 chars) to resolve tap center [x, y]; omit for tree only.",
+            "maxLength": 256,
+            "title": "Query",
+            "type": "string"
+          },
+          "max_chars": {
+            "default": 4000,
+            "description": "Maximum characters allowed in compact_tree output (800-32000, default 4000).",
+            "maximum": 32000,
+            "minimum": 800,
+            "title": "Max Chars",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "xml"
+        ],
+        "title": "geanz_parse_ui_treeArguments",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "active_package": {
+            "description": "Foreground Android package name extracted from the XML hierarchy.",
+            "title": "Active Package",
+            "type": "string"
+          },
+          "node_count": {
+            "description": "Number of non-password UI nodes included in compact_tree.",
+            "title": "Node Count",
+            "type": "integer"
+          },
+          "compact_tree": {
+            "description": "Compact UI tree formatted for LLM planning with password='true' nodes removed.",
+            "title": "Compact Tree",
+            "type": "string"
+          },
+          "matched_center": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Center [x, y] pixel coordinates for query, or null if omitted or unmatched.",
+            "title": "Matched Center"
+          }
+        },
+        "required": [
+          "active_package",
+          "node_count",
+          "compact_tree"
+        ],
+        "title": "ParseUiTreeOutput"
+      },
+      "annotations": {
+        "title": "Parse Android UI XML",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "name": "server_capabilities",
+      "uri": "geanz://server/capabilities",
+      "description": "Read-only JSON descriptor of GEANZ-AI MCP tools, transports, and environment flags.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "security_policy",
+      "uri": "geanz://security/policy",
+      "description": "Markdown summary of GEANZ-AI SSRF, redaction, TLS pinning, and read-only guarantees.",
+      "mimeType": "text/markdown"
+    }
+  ],
+  "prompts": [
+    {
+      "name": "geanz_security_audit_workflow",
+      "description": "Structured security triage workflow for SSRF URL validation and secret redaction.",
+      "arguments": [
+        {
+          "name": "target_url",
+          "description": "Optional URL to validate for SSRF safety.",
+          "required": false
+        },
+        {
+          "name": "sample_text",
+          "description": "Optional flag/text indicator for redaction.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "geanz_android_bridge_workflow",
+      "description": "Safe preflight, offline UI XML parsing, and device-bridge execution workflow.",
+      "arguments": [
+        {
+          "name": "task_goal",
+          "description": "Target Android/Desktop task description.",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "description": "Optional planner mode: auto, jarvis, super, godmode, or ufo.",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

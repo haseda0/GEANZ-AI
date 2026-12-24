@@ -12,6 +12,7 @@
 !pyproject.toml
 !server.json
 !glama.json
+!lhm.plugin.json
 !smithery.yaml
 !Dockerfile
 !.dockerignore
