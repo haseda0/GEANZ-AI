@@ -1,0 +1,61 @@
+name: Publish PyPI Package
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  build-and-publish-pypi:
+    name: Build & Publish geanz-mcp to PyPI
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_PYPI_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/geanz-mcp
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build sdist and pure-Python wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+
+      - name: Smoke test built wheel
+        run: |
+          python -m venv .wheel_smoke_venv
+          source .wheel_smoke_venv/bin/activate
+          pip install dist/*.whl
+          python - <<'EOF'
+          import asyncio, shutil
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+
+          async def main():
+              cmd = shutil.which("geanz-mcp")
+              assert cmd, "geanz-mcp CLI missing in built wheel"
+              async with stdio_client(StdioServerParameters(command=cmd, args=[], env={"JARVIS_TESTING": "1", "GEANZ_DISABLE_RUST": "1"})) as (r, w):
+                  async with ClientSession(r, w) as s:
+                      init = await s.initialize()
+                      assert init.serverInfo.name == "geanz_mcp"
+                      tools = await s.list_tools()
+                      resources = await s.list_resources()
+                      prompts = await s.list_prompts()
+                      assert len(tools.tools) == 7
+                      assert len(resources.resources) == 2
+                      assert len(prompts.prompts) == 2
+
+          asyncio.run(main())
+          EOF
+
+      - name: Publish to PyPI via Trusted Publishing (OIDC)
+        uses: pypa/gh-action-pypi-publish@release/v1

@@ -4,14 +4,14 @@
 
 <br />
 
-[![Author](https://img.shields.io/badge/Crafted%20By-Haseda%20(@haseda0)-E5B96F?style=for-the-badge&logo=github&logoColor=090B10)](https://github.com/haseda0)
-[![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=for-the-badge&label=Release%20APK&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
-[![Tests](https://img.shields.io/badge/Tests-171%20Passing-22C55E?style=for-the-badge)](BENCHMARKS.md)
-[![Eval](https://img.shields.io/badge/Security%20Eval-20%2F20%20(100%25)-38BDF8?style=for-the-badge)](BENCHMARKS.md)
-[![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=for-the-badge&logo=rust&logoColor=white)](geanz-core/)
-[![MCP Server](https://img.shields.io/badge/MCP-7%20Tools-6366F1?style=for-the-badge)](geanz-jarvis/geanz_mcp.py)
-[![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
+[![Author](https://img.shields.io/badge/Crafted%20By-Haseda%20(@haseda0)-E5B96F?style=flat-square&logo=github&logoColor=090B10)](https://github.com/haseda0)
+[![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=flat-square&label=Release&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
+[![Tests](https://img.shields.io/badge/Tests-182%20Passing-22C55E?style=flat-square)](BENCHMARKS.md)
+[![Eval](https://img.shields.io/badge/Security%20Eval-20%2F20%20(100%25)-38BDF8?style=flat-square)](BENCHMARKS.md)
+[![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=flat-square&logo=rust&logoColor=white)](geanz-core/)
+[![MCP Server](https://img.shields.io/badge/MCP-7%20Tools%20%C2%B7%202%20Resources%20%C2%B7%202%20Prompts-6366F1?style=flat-square)](geanz-jarvis/geanz_mcp.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=flat-square)](LICENSE)
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/haseda0/geanz-ai)](https://m8ven.ai/mcp/haseda0/geanz-ai?s=readme)
 [![GEANZ-AI MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/haseda0/GEANZ-AI/badges/score.svg)](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
@@ -20,53 +20,79 @@
 [![MCP Badge](https://lobehub.com/badge/mcp/haseda0-geanz-ai)](https://lobehub.com/mcp/haseda0-geanz-ai)
 
 <p>
-  <strong>An autonomous, low-latency, on-device Android AI agent &amp; encrypted Desktop Neural Bridge — powered by a shared Rust core for computer vision, persistent memory, and zero-trust security.</strong>
+  <strong>Stop tethering Android agents over laggy USB ADB or exposing local MCP tools to SSRF and token leaks.</strong><br />
+  Run autonomous UI automation directly on-device and connect coding assistants to a Rust/Python FastMCP bridge with <code>0.455 µs</code> SSRF checks, secret redaction, SQLite FTS5 memory, and single-socket SPKI TLS pinning.
 </p>
 
 <p>
   <a href="README.id.md">🇮🇩 Baca dalam Bahasa Indonesia</a> ·
-  <a href="#live-showcase">Live Showcase</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="BENCHMARKS.md">Benchmarks (160 Checks)</a> ·
-  <a href="#4-mcp-server-for-claude-code--cursor--antigravity">MCP Server</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#security--privacy">Security</a>
+  <a href="#try-the-mcp-server-in-10-seconds">⚡ 10-Second MCP Try</a> ·
+  <a href="#how-geanz-compares">⚖️ Comparison</a> ·
+  <a href="#live-showcase">📱 Showcase</a> ·
+  <a href="BENCHMARKS.md">📊 Benchmarks (182 Tests + 20 Evals)</a> ·
+  <a href="#quick-start">🚀 Quick Start</a>
 </p>
 
 </div>
 
 ---
 
+## Try the MCP Server in 10 Seconds
+
+Works out-of-the-box with Claude Code, Cursor, Codex, and Antigravity (`Pure-Python` parity fallback included when Rust isn't compiled locally; `geanz_core` PyO3 acceleration attaches automatically when built):
+
+```bash
+uvx --from git+https://github.com/haseda0/GEANZ-AI geanz-mcp
+```
+
+> **Verified Directory Standings (`v7.4.1`):** Official MCP Registry [`io.github.haseda0/geanz-ai`](https://registry.modelcontextprotocol.io/v0.1/servers?search=haseda0) · LobeHub [`100/100 Grade A PREMIUM`](https://lobehub.com/mcp/haseda0-geanz-ai) (`7` tools, `2` resources, `2` prompts) · MCPRush [`Grade A · 93/100`](https://mcprush.com/haseda0/geanz-ai-mcp) (`100` threat score) · Glama [`TDQS 4.5/5.0`](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
+
+<div align="center">
+
+### Real Physical Phone Run (`RMX3661` · `EN/ID` Toggle, Persistent Identity, Telemetry & Autonomous App Control)
+
+<img src="assets/geanz-real-device-demo.gif" alt="GEANZ Real Physical Android Device Demo (RMX3661)" width="88%" />
+
+</div>
+
+---
+
+## How GEANZ Compares
+
+| Bottleneck | Typical USB ADB / Naive MCP Wrapper | GEANZ (`geanz_core` Rust + Python/Android) |
+| :--- | :--- | :--- |
+| **UI Tree Capture** | `adb shell uiautomator dump` stalls `1–3 s` per turn over USB/TCP | On-device Rust Accessibility parser finishes 100 nodes in **`1.24 ms`** and drops `password="true"` locally |
+| **Screen Vision Cost** | Streams heavy full-res PNG/JPEG screenshots on every tap | Uses Accessibility coordinates first; triggers raw 96×54 `MediaProjection` **`dHash64` (`0.176 µs`)** only on canvas/games |
+| **SSRF & Secret Leaks** | Passes internal LAN/metadata URLs (`169.254.169.254`) or logs OTPs/JWTs | **`0.455 µs`** SSRF guard (RFC1918, CGNAT, IPv6-mapped) + **`10.17 µs`** secret/OTP redactor before FTS5 or replies |
+| **Hotspot TLS Pinning** | Breaks on LAN IP rotation or opens a separate unpinned probe socket | `PinnedHttpsTransport` checks **Leaf & SPKI SHA-256** inside `httpcore`'s active TLS handshake |
+| **Zero-Compile Setup** | Crashes when Cargo/Rust or NDK is missing locally | **`uvx`** boots via Pure-Python parity fallbacks (`42` Python/MCP tests passing) |
+
+---
+
 ## Why GEANZ
 
-Most open-source phone automation agents are slow desktop Python scripts that rely on continuous USB/Wi-Fi ADB tethering and upload full-resolution screenshots on every tap.
+Most open-source phone automation agents tether over USB/Wi-Fi ADB and stream full-resolution screenshots on every step.
 
-**GEANZ** runs directly **on-device** on Android while optionally pairing with a local PC over **HTTPS + SPKI/Leaf SHA-256 certificate pinning**:
+**GEANZ** executes **on-device** on Android while optionally pairing with your PC over **HTTPS + SPKI/Leaf SHA-256 certificate pinning**:
 
 - **Zero-Tether On-Device Execution**: Runs Android UI automation via **AccessibilityService** + **Shizuku UserService** (`shell` UID privilege) with a `Binder.getCallingUid()` guard.
-- **UI-Tree-First + Hardware Turbo Vision**: Reads structured UI trees first (`password="true"` nodes stripped automatically), skips heavy screenshot uploads when rich Accessibility coordinates already exist, and supports an optional **288–640px `MediaProjection` capture pipeline** for low-RAM game vision.
+- **UI-Tree-First + Hardware Turbo Vision**: Reads structured UI trees first (`password="true"` nodes stripped automatically), skips heavy screenshot uploads when Accessibility coordinates already exist, and supports an optional **288–640px `MediaProjection` capture pipeline** for low-RAM game vision.
 - **Shared Rust Core (`geanz_core` → JNI & PyO3)**:
   - **Vision**: 64-bit `dHash` frame-change detection, zero-JPEG ARGB grid downsampling, MOBA (`Lobby` / `MatchFound` / `InMatch`) & FPS enemy/obstacle radar, and multi-touch Bezier swipe interpolation.
   - **Memory**: `0ms` deterministic identity/preference extraction (no LLM wait), **BM25** lesson ranking, Reflexion confidence decay, and parameterized macro slot generalization.
   - **Security**: Host/IP SSRF blocking (private IPv4, loopback, link-local, metadata, IPv6-mapped), PIN lockout rate-limiter, secret/OTP redaction, hardened XML parser, and strict shell/PowerShell allowlists.
 - **Instant Background Messaging**: Replies directly to incoming WhatsApp/chat notifications via Android `RemoteInput` (`reply_notification` / `smart_reply_chat`) without launching the target app UI, and resolves contacts via `ContactsContract` when opening direct chats.
 - **True Multi-Turn Persistent Memory**: Combines SQLite `user_profile` facts + `memories_fts` full-text search + multi-turn LLM payloads (`contents[]` / `messages[]`) + Android ↔ Desktop `/api/profile` sync.
-- **Global Bilingual UI (`EN / ID`) + MCP Server**: Both Android WebView and Desktop Studio auto-detect device/browser language with a 1-tap `EN / ID` header switch, and [`geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) exposes 7 Rust-backed tools (`geanz_*`) to Claude Code, Cursor, Codex, and Antigravity over stdio JSON-RPC.
+- **Global Bilingual UI (`EN / ID`) + MCP Server**: Both Android WebView and Desktop Studio auto-detect device/browser language with a 1-tap `EN / ID` header switch, and [`geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) exposes 7 Rust-backed tools (`geanz_*`), 2 read-only resources, and 2 workflow prompts over stdio or bearer-auth `streamable-http`.
 
 ---
 
 ## Live Showcase
 
 > [!NOTE]
-> Includes both an **uncut physical Android device capture (`RMX3661`)** and privacy-safe production UI overviews of **Android (`Obsidian Pro`)** + **Desktop (`GEANZ Studio`)**.
+> Privacy-safe production UI overviews of **Android (`Obsidian Pro`)**, **Desktop (`GEANZ Studio`)**, and **Windows Overdrive** (real uncut hardware video shown above).
 
 <div align="center">
-
-### Real Physical Phone Run (`RMX3661` · `EN/ID` Toggle, Persistent Identity, Telemetry & Autonomous App Control)
-
-<img src="assets/geanz-real-device-demo.gif" alt="GEANZ v7.3.3 Real Physical Android Device Demo (RMX3661)" width="88%" />
-
-<br /><br />
 
 ### Interactive Workflow Demo (0ms Memory → Background `RemoteInput` → Shizuku → Turbo Vision)
 
@@ -74,9 +100,9 @@ Most open-source phone automation agents are slow desktop Python scripts that re
 
 <br /><br />
 
-### Dual-Cockpit Architecture Overview (Android v7.3.3 & Desktop Neural Bridge + MCP)
+### Dual-Cockpit Architecture Overview (Android & Desktop Neural Bridge + MCP)
 
-<img src="assets/geanz-showcase.png" alt="GEANZ v7.3.3 Android App & Desktop Neural Studio UI Showcase" width="100%" />
+<img src="assets/geanz-showcase.png" alt="GEANZ Android App & Desktop Neural Studio UI Showcase" width="100%" />
 
 <br /><br />
 
@@ -90,7 +116,7 @@ Most open-source phone automation agents are slow desktop Python scripts that re
 
 ## Benchmarks & Verification
 
-Verified across **171 automated tests (`87` Android + `31` Python/MCP + `22` Rust Core/JNI + `31` Windows Overdrive)** and a **20/20 (`100%`) deterministic security & logic eval suite** — zero failing or skipped checks. See full reproducible hardware results in [`BENCHMARKS.md`](BENCHMARKS.md):
+Verified across **182 automated tests (`87` Android + `42` Python/MCP + `22` Rust Core/JNI + `31` Windows Overdrive)** and a **20/20 (`100%`) deterministic security & logic eval suite** — zero failing or skipped checks. See full reproducible hardware results in [`BENCHMARKS.md`](BENCHMARKS.md):
 
 | Operation (`geanz_core --release`) | Avg Latency | Throughput |
 | :--- | :---: | :---: |
@@ -194,7 +220,7 @@ Or install locally via `pip install .` (`geanz-mcp` CLI) / [`geanz-jarvis/geanz_
 
 Optional security flags: `GEANZ_MCP_READ_ONLY=1` (read-only lock), `GEANZ_MCP_AUTH_TOKEN=...` (required in `--transport streamable-http`), `GEANZ_BRIDGE_URL=...` (optional, defaults to `http://127.0.0.1:8787`), and `GEANZ_BRIDGE_TLS_PIN=sha256:...` (mandatory fail-closed Leaf/SPKI pin for LAN `https://` bridges).
 
-Available tools: `geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, and `geanz_parse_ui_tree`.
+Available tools (`7`): `geanz_bridge_status`, `geanz_send_device_command`, `geanz_memory_search`, `geanz_memory_extract_facts`, `geanz_security_check_url`, `geanz_security_redact`, and `geanz_parse_ui_tree` — plus `2` read-only resources (`geanz://server/capabilities`, `geanz://security/policy`) and `2` workflow prompts (`geanz_security_audit_workflow`, `geanz_android_bridge_workflow`).
 
 #### Inspect on Glama MCP Directory
 

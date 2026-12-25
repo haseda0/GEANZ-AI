@@ -4,14 +4,14 @@
 
 <br />
 
-[![Creator](https://img.shields.io/badge/Karya%20Estetik-Haseda%20(@haseda0)-E5B96F?style=for-the-badge&logo=github&logoColor=090B10)](https://github.com/haseda0)
-[![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=for-the-badge&label=Download%20APK&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
-[![Tests](https://img.shields.io/badge/Tests-171%20Lulus-22C55E?style=for-the-badge)](BENCHMARKS.md)
-[![Eval](https://img.shields.io/badge/Eval%20Keamanan-20%2F20%20(100%25)-38BDF8?style=for-the-badge)](BENCHMARKS.md)
-[![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=for-the-badge&logo=rust&logoColor=white)](geanz-core/)
-[![MCP Server](https://img.shields.io/badge/MCP-7%20Tools-6366F1?style=for-the-badge)](geanz-jarvis/geanz_mcp.py)
-[![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=for-the-badge)](LICENSE)
+[![Creator](https://img.shields.io/badge/Karya%20Estetik-Haseda%20(@haseda0)-E5B96F?style=flat-square&logo=github&logoColor=090B10)](https://github.com/haseda0)
+[![Release APK](https://img.shields.io/github/v/release/haseda0/GEANZ-AI?style=flat-square&label=Download%20APK&color=22C55E)](https://github.com/haseda0/GEANZ-AI/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/haseda0/GEANZ-AI/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/haseda0/GEANZ-AI/actions)
+[![Tests](https://img.shields.io/badge/Tests-182%20Lulus-22C55E?style=flat-square)](BENCHMARKS.md)
+[![Eval](https://img.shields.io/badge/Eval%20Keamanan-20%2F20%20(100%25)-38BDF8?style=flat-square)](BENCHMARKS.md)
+[![Rust Core](https://img.shields.io/badge/Core-Rust%20JNI%20%2B%20PyO3-EA580C?style=flat-square&logo=rust&logoColor=white)](geanz-core/)
+[![MCP Server](https://img.shields.io/badge/MCP-7%20Tools%20%C2%B7%202%20Resources%20%C2%B7%202%20Prompts-6366F1?style=flat-square)](geanz-jarvis/geanz_mcp.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-94A3B8?style=flat-square)](LICENSE)
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/haseda0/geanz-ai)](https://m8ven.ai/mcp/haseda0/geanz-ai?s=readme)
 [![GEANZ-AI MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/haseda0/GEANZ-AI/badges/score.svg)](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
@@ -20,26 +20,57 @@
 [![MCP Badge](https://lobehub.com/badge/mcp/haseda0-geanz-ai)](https://lobehub.com/mcp/haseda0-geanz-ai)
 
 <p>
-  <strong>Agen AI Android otonom berlatensi rendah &amp; Neural Bridge Desktop terenkripsi — ditenagai inti Rust bersama (JNI + PyO3) untuk visi cepat, memori persisten, dan keamanan berlapis.</strong>
+  <strong>Jalankan agen AI langsung di HP Android (tanpa tethering ADB lambat) sekaligus lindungi asisten koding Anda lewat server FastMCP Rust/Python: validasi SSRF <code>0,455 µs</code>, redaksi token/OTP, sanitasi UI XML, dan SPKI TLS pinning.</strong>
 </p>
 
 <p>
   <a href="README.md">🇺🇸 English Version</a> ·
-  <a href="#demo--tampilan">Demo UI</a> ·
-  <a href="BENCHMARKS.md">Benchmark (160 Cek)</a> ·
-  <a href="#4-mcp-server-claude-code--cursor--antigravity">MCP Server</a> ·
-  <a href="#arsitektur">Arsitektur</a> ·
-  <a href="#cara-menjalankan">Cara Menjalankan</a> ·
-  <a href="#keamanan">Keamanan</a>
+  <a href="#coba-mcp-server-dalam-10-detik">⚡ Coba MCP 10 Detik</a> ·
+  <a href="#perbandingan-arsitektur">⚖️ Perbandingan</a> ·
+  <a href="#demo--tampilan">📱 Demo UI</a> ·
+  <a href="BENCHMARKS.md">📊 Benchmark (182 Tes + 20 Eval)</a> ·
+  <a href="#cara-menjalankan">🚀 Cara Menjalankan</a>
 </p>
 
 </div>
 
 ---
 
+## Coba MCP Server dalam 10 Detik
+
+Berjalan langsung di Claude Code, Cursor, Codex, dan Antigravity tanpa harus compile Rust terlebih dulu (sudah dilengkapi *Pure-Python parity fallback*; akselerasi Rust PyO3 aktif otomatis bila tersedia):
+
+```bash
+uvx --from git+https://github.com/haseda0/GEANZ-AI geanz-mcp
+```
+
+> **Skor & Direktori Resmi (`v7.4.1`):** Official MCP Registry [`io.github.haseda0/geanz-ai`](https://registry.modelcontextprotocol.io/v0.1/servers?search=haseda0) · LobeHub [`100/100 Grade A PREMIUM`](https://lobehub.com/mcp/haseda0-geanz-ai) (`7` tools, `2` resources, `2` prompts) · MCPRush [`Grade A · 93/100`](https://mcprush.com/haseda0/geanz-ai-mcp) (`100` threat score) · Glama [`TDQS 4.5/5.0`](https://glama.ai/mcp/servers/haseda0/GEANZ-AI)
+
+<div align="center">
+
+### Demo Langsung di HP Fisik (`RMX3661` · Sakelar `EN/ID`, Memori Identitas, Telemetri & Kontrol Aplikasi Otonom)
+
+<img src="assets/geanz-real-device-demo.gif" alt="Demo Langsung GEANZ di HP Fisik RMX3661" width="88%" />
+
+</div>
+
+---
+
+## Perbandingan Arsitektur
+
+| Kendala Umum | Skrip USB ADB / Wrapper MCP Polos | GEANZ (`geanz_core` Rust + Python/Android) |
+| :--- | :--- | :--- |
+| **Baca Pohon UI** | `adb shell uiautomator dump` butuh `1–3 dtk` tiap aksi lewat USB/TCP | Parser Accessibility Rust di HP memproses 100 node dalam **`1,24 ms`** dan menyaring `password="true"` lokal |
+| **Beban Visi Layar** | Mengirim screenshot resolusi penuh di setiap sentuhan | Mengutamakan koordinat Accessibility; pakai `MediaProjection` 96×54 **`dHash64` (`0,176 µs`)** hanya saat kanvas/game |
+| **Celah SSRF & Rahasia** | Meloloskan URL LAN/metadata (`169.254.169.254`) atau menyimpan OTP/JWT mentah | Guard SSRF **`0,455 µs`** (RFC1918, CGNAT, IPv6-mapped) + redaktor token/OTP **`10,17 µs`** sebelum masuk FTS5 |
+| **TLS Pinning Hotspot** | Putus saat IP hotspot berganti atau mengecek lewat soket awal tanpa pin | `PinnedHttpsTransport` memverifikasi **Leaf & SPKI SHA-256** langsung di dalam handshake aktif `httpcore` |
+| **Setup Tanpa Compiler** | Gagal jika mesin belum punya Rust/Cargo atau Android NDK | **`uvx`** langsung menyala lewat fallback Pure-Python (`42` tes MCP/Python lulus) |
+
+---
+
 ## Keunggulan Utama
 
-Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB dan mengunggah screenshot besar setiap langkah, **GEANZ** berjalan **langsung di HP (`on-device`)** dan dapat terhubung ke Desktop melalui **HTTPS + SHA-256 SPKI Pinning**:
+**GEANZ** berjalan **langsung di HP (`on-device`)** dan dapat terhubung ke Desktop melalui **HTTPS + SHA-256 SPKI Pinning**:
 
 - **Otonomi Langsung di HP (Tanpa Kabel PC)**: Kontrol UI via **AccessibilityService** + **Shizuku UserService** dengan validasi `Binder.getCallingUid()`.
 - **UI-Tree-First & Turbo Vision Game**: Membaca elemen UI secara terstruktur lebih dulu (node `password="true"` disaring otomatis), melewati pengambilan screenshot berat saat koordinat UI sudah lengkap, serta mendukung mode opsional **GPU `MediaProjection` 288–640px** agar ramah RAM saat bermain game.
@@ -49,22 +80,16 @@ Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB
   - **Security**: Blokir SSRF host privat/loopback/metadata/IPv6-mapped, *rate limiter* PIN LAN, redaksi OTP & API key otomatis, serta *allowlist* perintah shell/PowerShell.
 - **Balas Chat Kilat di Latar Belakang**: Membalas notifikasi WhatsApp aktif langsung via `RemoteInput` Android (`<150ms` tanpa membuka UI aplikasi) dan mencari nomor kontak via `ContactsContract` saat membuka chat baru.
 - **Memori Persisten & Multi-Turn Sejati**: SQLite `user_profile` + pencarian teks penuh **FTS5** + riwayat `contents[]`/`messages[]` + sinkronisasi profil Android ↔ Desktop `/api/profile`.
-- **UI Dwibahasa (`ID / EN`) + MCP Server**: Antarmuka Android & Desktop otomatis menyesuaikan bahasa perangkat/browser (plus tombol sakelar `ID / EN`), serta dilengkapi [`geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) (`7` tool Rust `geanz_*`) untuk Claude Code, Cursor, Codex, dan Antigravity.
+- **UI Dwibahasa (`ID / EN`) + MCP Server**: Antarmuka Android & Desktop otomatis menyesuaikan bahasa perangkat/browser (plus tombol sakelar `ID / EN`), serta dilengkapi [`geanz_mcp.py`](geanz-jarvis/geanz_mcp.py) (`7` tool Rust `geanz_*`, `2` resource, `2` workflow prompt) untuk Claude Code, Cursor, Codex, dan Antigravity.
 
 ---
 
 ## Demo & Tampilan
 
 > [!NOTE]
-> Menampilkan **rekaman langsung dari perangkat Android fisik (`RMX3661`)** beserta tampilan produksi **Android (`Obsidian Pro`)** & **Desktop (`GEANZ Studio`)** tanpa data sensitif maupun kredensial.
+> Menampilkan tampilan produksi **Android (`Obsidian Pro`)**, **Desktop (`GEANZ Studio`)**, dan **Windows Overdrive** tanpa data sensitif maupun kredensial (rekaman HP fisik nyata ada di bagian atas).
 
 <div align="center">
-
-### Demo Langsung di HP Fisik (`RMX3661` · Sakelar `EN/ID`, Memori Identitas, Telemetri & Buka Aplikasi Otonom)
-
-<img src="assets/geanz-real-device-demo.gif" alt="Demo Langsung GEANZ v7.3.3 di HP Fisik RMX3661" width="88%" />
-
-<br /><br />
 
 ### Alur Demo Otomasi (Memori 0ms → `RemoteInput` Latar Belakang → Shizuku → Turbo Vision)
 
@@ -72,9 +97,9 @@ Berbeda dengan kebanyakan agen AI HP yang wajib tersambung ke PC lewat kabel ADB
 
 <br /><br />
 
-### Tampilan Dual-Cockpit (Android v7.3.3 & Desktop Neural Bridge)
+### Tampilan Dual-Cockpit (Android & Desktop Neural Bridge)
 
-<img src="assets/geanz-showcase.png" alt="Showcase UI Android v7.3.3 & Desktop Neural Studio GEANZ" width="100%" />
+<img src="assets/geanz-showcase.png" alt="Showcase UI Android & Desktop Neural Studio GEANZ" width="100%" />
 
 <br /><br />
 
@@ -163,7 +188,7 @@ Anda dapat menelusuri seluruh tool GEANZ-AI, memeriksa skor kualitas serta pemel
 
 ### Ringkasan Benchmark ([`BENCHMARKS.md`](BENCHMARKS.md))
 
-Terverifikasi lewat **171 tes otomatis (`87` Android + `31` Python/MCP + `22` Rust Core/JNI + `31` Windows Overdrive)** dan **20/20 (`100%`) eval keamanan/logika** dengan 0 kegagalan. Detail lengkap ada di [`BENCHMARKS.md`](BENCHMARKS.md) serta repositori terpisah [`geanz-overdrive`](https://github.com/haseda0/GEANZ-Overdrive).
+Terverifikasi lewat **182 tes otomatis (`87` Android + `42` Python/MCP + `22` Rust Core/JNI + `31` Windows Overdrive)** dan **20/20 (`100%`) eval keamanan/logika** dengan 0 kegagalan. Detail lengkap ada di [`BENCHMARKS.md`](BENCHMARKS.md) serta repositori terpisah [`geanz-overdrive`](https://github.com/haseda0/GEANZ-Overdrive).
 
 ---
 
